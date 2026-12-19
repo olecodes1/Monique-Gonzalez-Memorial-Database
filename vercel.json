@@ -16,8 +16,5 @@
     "api/health.ts": { "maxDuration": 10 },
     "api/search.ts": { "maxDuration": 10 },
     "api/public/rotator.ts": { "maxDuration": 10 }
-  },
-  "deploy": {
-    "allowedAnonymousFunctions": 30
   }
 }
