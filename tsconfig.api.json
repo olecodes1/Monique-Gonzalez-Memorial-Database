@@ -10,6 +10,8 @@
     "esModuleInterop": true,
     "resolveJsonModule": true,
     "types": ["node"]
-  },
+    },
+    "references": [{ "path": "./tsconfig.json" }],
   "include": ["api"]
 }
+

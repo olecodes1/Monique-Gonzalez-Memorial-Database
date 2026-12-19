@@ -9,8 +9,9 @@ import { restoreDeleted } from '../../api/_lib/softDelete';
 import { mockReq, mockRes } from '../helpers/http';
 
 vi.mock('../../api/_lib/db.js', () => ({
-  execute: vi.fn(),
-  query: vi.fn(),
+  dbConfigured: () => true,
+  execute: vi.fn().mockResolvedValue({ insertId: 1 }),
+  query: vi.fn().mockResolvedValue([]),
   queryOne: vi.fn(),
 }));
 vi.mock('../../api/_lib/audit.js', () => ({ audit: vi.fn() }));
@@ -44,7 +45,8 @@ describe('GET /api/reports/memorial', () => {
     await reportHandler(mockReq({ method: 'GET', query: { year: '2025', conference_id: '3' } }), res);
 
     expect(res.statusCode).toBe(200);
-    expect(res.body.data.filters).toMatchObject({ year: 2025, conference_id: 7, status: 'Yes' });
+    const apiBody = res.body as unknown as { data?: { filters?: { year: number; conference_id: number; status: string } } };
+    expect(apiBody.data?.filters).toMatchObject({ year: 2025, conference_id: 7, status: 'Yes' });
     const [sql, params] = vi.mocked(query).mock.calls[0];
     expect(String(sql)).toContain('d.memorial_year = ?');
     expect(params).toEqual(expect.arrayContaining([2025, 7, 'Yes']));
@@ -63,8 +65,10 @@ describe('GET /api/reports/memorial', () => {
     await reportHandler(mockReq({ method: 'GET', query: { year: '2026', export: '1' } }), res);
 
     expect(res.statusCode).toBe(200);
-    expect(res.body.data.records).toHaveLength(1);
-    expect(res.body.data.years).toEqual([2026]);
+    const recordsBody = res.body as unknown as { data?: { records: unknown[]; years: number[] } };
+    expect(recordsBody.data && recordsBody.data.records).toHaveLength(1);
+    const yearsBody = res.body as unknown as { data?: { years: number[]; records: unknown[] } };
+    expect(yearsBody.data?.years).toEqual([2026]);
     expect(audit).toHaveBeenCalledWith('EXPORT_MEMORIAL', expect.anything(), superadmin, {
       year: 2026,
       conference_id: null,
@@ -83,8 +87,10 @@ describe('/api/recycle-bin', () => {
     await recycleHandler(mockReq({ method: 'GET' }), res);
 
     expect(res.statusCode).toBe(200);
-    expect(res.body.data.items).toHaveLength(1);
-    expect(res.body.data.meta).toMatchObject({ total: 1, page: 1, per_page: 25 });
+    const itemsBody = res.body as unknown as { data?: { items: unknown[]; meta?: { total: number; page: number; per_page: number } } };
+    expect(itemsBody.data && itemsBody.data.items).toHaveLength(1);
+    const metaBody = res.body as unknown as { data?: { meta?: { total: number; page: number; per_page: number } } };
+    expect(metaBody.data?.meta).toMatchObject({ total: 1, page: 1, per_page: 25 });
   });
 
   it('restores an item and audits RESTORE_ITEM', async () => {

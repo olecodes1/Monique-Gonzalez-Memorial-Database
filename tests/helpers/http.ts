@@ -6,29 +6,30 @@ interface ReqOptions {
   query?: Record<string, string>;
   headers?: Record<string, string>;
   ip?: string;
+  socket?: { remoteAddress: string };
 }
 
 export function mockReq(options: ReqOptions = {}): VercelRequest {
-  const { method = 'GET', body, query = {}, headers = {}, ip = '127.0.0.1' } = options;
+  const { method = 'GET', body, query = {}, headers = {}, ip = '127.0.0.1', socket = { remoteAddress: ip } } = options;
   return {
     method,
     body,
     query,
     headers,
-    socket: { remoteAddress: ip },
+    socket,
   } as unknown as VercelRequest;
 }
 
 export interface MockRes {
   statusCode: number;
   headers: Record<string, string | string[]>;
-  body: any;
+  body: unknown;
   setHeader: (key: string, value: string | string[]) => MockRes;
   getHeader: (key: string) => string | string[] | undefined;
   end: (chunk?: string) => MockRes;
 }
 
-export function mockRes(): VercelResponse & MockRes {
+export function mockRes(): MockRes & VercelResponse {
   const res: MockRes = {
     statusCode: 200,
     headers: {},
@@ -48,16 +49,17 @@ export function mockRes(): VercelResponse & MockRes {
           res.body = chunk;
         }
       }
+      ;
       return res;
     },
   };
-  return res as unknown as VercelResponse & MockRes;
+  return res as unknown as MockRes & VercelResponse;
 }
 
-export function jsonResponse(data: unknown, status = 200) {
+export function jsonResponse(data: unknown, status = 200): Response {
   return {
     ok: status >= 200 && status < 300,
     status,
     json: async () => data,
-  } as Response;
+  } as unknown as Response;
 }

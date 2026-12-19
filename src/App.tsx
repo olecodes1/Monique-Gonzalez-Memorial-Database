@@ -21,6 +21,9 @@ import ExportBookletPage from './pages/ExportBookletPage';
 import RecycleBinPage from './pages/RecycleBinPage';
 import SearchPage from './pages/SearchPage';
 import ErrorPage from './pages/ErrorPage';
+import PublicRotatorPage from './pages/PublicRotatorPage';
+import MemorialFormPage from './pages/MemorialFormPage';
+import AdminUsersPage from './pages/AdminUsersPage';
 
 const STAFF: Role[] = ['superadmin', 'conference_admin'];
 const SUPERADMIN: Role[] = ['superadmin'];
@@ -48,6 +51,12 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
 
+        {/* Public: condolence rotator */}
+        <Route
+          path="/in-memoriam"
+          element={<PublicRotatorPage />}
+        />
+
         {/* Printable booklet: no navbar/footer */}
         <Route
           path="/reports/export"
@@ -69,30 +78,9 @@ export default function App() {
           <Route path="/" element={<DashboardPage />} />
           <Route path="/members" element={<MembersPage />} />
           <Route
-            path="/members/new"
-            element={
-              <ProtectedRoute roles={STAFF}>
-                <MemberFormPage />
-              </ProtectedRoute>
-            }
+            path="/members/:id"
+            element={<MemberProfilePage />}
           />
-          <Route
-            path="/members/:id/edit"
-            element={
-              <ProtectedRoute roles={STAFF}>
-                <MemberFormPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/members/:id/deceased"
-            element={
-              <ProtectedRoute roles={STAFF}>
-                <MarkDeceasedPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route path="/members/:id" element={<MemberProfilePage />} />
           <Route
             path="/members/:id/media/new"
             element={
@@ -125,6 +113,17 @@ export default function App() {
           <Route path="/search" element={<SearchPage />} />
           <Route path="/error" element={<ErrorPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+
+        {/* Admin-only user management */}
+        <Route
+          element={
+            <ProtectedRoute roles={SUPERADMIN}>
+              <Layout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/admin/users" element={<AdminUsersPage />} />
         </Route>
       </Routes>
     </ErrorBoundary>

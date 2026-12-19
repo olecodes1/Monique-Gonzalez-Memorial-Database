@@ -7,8 +7,9 @@ import { execute, queryOne } from '../../api/_lib/db';
 import { mockReq, mockRes } from '../helpers/http';
 
 vi.mock('../../api/_lib/db.js', () => ({
-  execute: vi.fn(),
-  query: vi.fn(),
+  dbConfigured: () => true,
+  execute: vi.fn().mockResolvedValue({ insertId: 1 }),
+  query: vi.fn().mockResolvedValue([]),
   queryOne: vi.fn(),
 }));
 vi.mock('../../api/_lib/audit.js', () => ({ audit: vi.fn() }));
@@ -41,7 +42,8 @@ describe('POST /api/auth/login', () => {
     const res = mockRes();
     await handler(mockReq({ method: 'POST', body: { username: 'superadmin', password: '' } }), res);
     expect(res.statusCode).toBe(400);
-    expect(res.body.error).toBe('Please enter your username and password.');
+    const body = res.body as unknown as { error?: string };
+    expect(body.error).toBe('Please enter your username and password.');
   });
 
   it('locks out after 5 failed attempts from the same IP', async () => {
@@ -49,7 +51,8 @@ describe('POST /api/auth/login', () => {
     const res = mockRes();
     await handler(mockReq({ method: 'POST', body: { username: 'superadmin', password: 'x' } }), res);
     expect(res.statusCode).toBe(429);
-    expect(res.body.error).toContain('Too many failed attempts');
+    const body = res.body as unknown as { error?: string };
+    expect(body.error).toContain('Too many failed attempts');
     expect(audit).toHaveBeenCalledWith('LOGIN_FAILED', expect.anything(), null, expect.objectContaining({ reason: 'rate_limited' }));
   });
 
@@ -63,7 +66,8 @@ describe('POST /api/auth/login', () => {
     await handler(mockReq({ method: 'POST', body: { username: 'superadmin', password: 'wrong' } }), res);
 
     expect(res.statusCode).toBe(401);
-    expect(res.body.error).toBe('Invalid username or password. Please try again.');
+    const body = res.body as unknown as { error?: string };
+    expect(body.error).toBe('Invalid username or password. Please try again.');
     expect(vi.mocked(execute).mock.calls[0][0]).toContain('INSERT INTO mg_login_attempts');
     expect(audit).toHaveBeenCalledWith('LOGIN_FAILED', expect.anything(), null, { username: 'superadmin' });
   });
@@ -78,7 +82,8 @@ describe('POST /api/auth/login', () => {
     await handler(mockReq({ method: 'POST', body: { username: 'superadmin', password: 'Secret@123' } }), res);
 
     expect(res.statusCode).toBe(200);
-    expect(res.body.data.user).toMatchObject({
+    const apiBody = res.body as unknown as { data?: { user?: { user_id: number; username: string; role: string; must_change_password: boolean } } };
+    expect(apiBody.data && apiBody.data.user).toMatchObject({
       user_id: 1,
       username: 'superadmin',
       role: 'superadmin',

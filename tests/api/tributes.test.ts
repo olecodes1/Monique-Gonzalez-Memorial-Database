@@ -9,8 +9,9 @@ import { softDelete } from '../../api/_lib/softDelete';
 import { mockReq, mockRes } from '../helpers/http';
 
 vi.mock('../../api/_lib/db.js', () => ({
-  execute: vi.fn(),
-  query: vi.fn(),
+  dbConfigured: () => true,
+  execute: vi.fn().mockResolvedValue({ insertId: 1 }),
+  query: vi.fn().mockResolvedValue([]),
   queryOne: vi.fn(),
 }));
 vi.mock('../../api/_lib/audit.js', () => ({ audit: vi.fn() }));
@@ -46,7 +47,8 @@ describe('GET /api/tributes', () => {
     await tributesHandler(mockReq({ method: 'GET', query: { approved: '0' } }), res);
 
     expect(res.statusCode).toBe(200);
-    expect(res.body.data.meta.per_page).toBe(20);
+    const apiBody = res.body as unknown as { data?: { meta?: { per_page: number } } };
+    expect(apiBody.data?.meta?.per_page).toBe(20);
     const [sql] = vi.mocked(queryOne).mock.calls[0];
     expect(String(sql)).toContain('t.is_approved = 1');
   });
@@ -60,7 +62,8 @@ describe('GET /api/tributes', () => {
     await tributesHandler(mockReq({ method: 'GET', query: { member_id: '5' } }), res);
 
     expect(res.statusCode).toBe(200);
-    expect(res.body.data.meta.per_page).toBe(100);
+    const apiBody = res.body as unknown as { data?: { meta?: { per_page: number } } };
+    expect(apiBody.data?.meta?.per_page).toBe(100);
     const [sql, params] = vi.mocked(queryOne).mock.calls[0];
     expect(String(sql)).toContain('t.member_id = ?');
     expect(params).toEqual([5]);
@@ -83,7 +86,8 @@ describe('POST /api/tributes', () => {
     );
 
     expect(res.statusCode).toBe(201);
-    expect(res.body.data).toMatchObject({ tribute_id: 21, is_approved: false });
+    const apiBody = res.body as unknown as { data?: { tribute_id: number; is_approved: boolean } };
+    expect(apiBody.data).toMatchObject({ tribute_id: 21, is_approved: false });
     const params = vi.mocked(execute).mock.calls[0][1] as unknown[];
     expect(params[6]).toBe(0);
     expect(audit).toHaveBeenCalledWith('ADD_TRIBUTE', expect.anything(), base, { member_id: 5 });
@@ -101,7 +105,8 @@ describe('POST /api/tributes', () => {
     );
 
     expect(res.statusCode).toBe(201);
-    expect(res.body.data.is_approved).toBe(true);
+    const apiBody = res.body as unknown as { data?: { is_approved: boolean } };
+    expect(apiBody.data?.is_approved).toBe(true);
     const params = vi.mocked(execute).mock.calls[0][1] as unknown[];
     expect(params[6]).toBe(1);
   });
@@ -127,7 +132,8 @@ describe('PATCH /api/tributes/:id', () => {
     await tributeHandler(mockReq({ method: 'PATCH', query: { id: '9' }, body: { action: 'approve' } }), res);
 
     expect(res.statusCode).toBe(200);
-    expect(res.body.data.is_approved).toBe(true);
+    const apiBody = res.body as unknown as { data?: { is_approved: boolean } };
+    expect(apiBody.data?.is_approved).toBe(true);
     expect(vi.mocked(execute).mock.calls[0][0]).toContain('UPDATE mg_tributes SET is_approved = 1');
     expect(audit).toHaveBeenCalledWith('APPROVE_TRIBUTE', expect.anything(), superadmin, { tribute_id: 9 });
   });
