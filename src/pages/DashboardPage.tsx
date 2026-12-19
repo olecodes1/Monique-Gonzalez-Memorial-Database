@@ -26,9 +26,9 @@ export default function DashboardPage() {
           <p className="text-muted small mb-0">Welcome back, {user?.full_name || user?.username}</p>
         </div>
         {user && user.role !== 'viewer' && (
-          <Link to="/members/new" className="btn btn-mg-primary btn-sm">
+          <Link to="/admin/memorial/new" className="btn btn-mg-primary btn-sm">
             <i className="fa-solid fa-plus me-1" />
-            Add Member
+            Add Deceased Member
           </Link>
         )}
       </div>
@@ -39,16 +39,13 @@ export default function DashboardPage() {
       {data && (
         <>
           <div className="row g-4 mb-4">
-            <div className="col-sm-6 col-xl-3">
-              <StatCard icon="fa-users" tone="primary" number={data.stats.totalMembers} label="Total Members" />
-            </div>
-            <div className="col-sm-6 col-xl-3">
+            <div className="col-sm-6 col-xl-4">
               <StatCard icon="fa-cross" tone="gold" number={data.stats.totalDeceased} label="Deceased Members" />
             </div>
-            <div className="col-sm-6 col-xl-3">
+            <div className="col-sm-6 col-xl-4">
               <StatCard icon="fa-clock" tone="warning" number={data.stats.pendingApproval} label="Pending Approval" />
             </div>
-            <div className="col-sm-6 col-xl-3">
+            <div className="col-sm-6 col-xl-4">
               <StatCard icon="fa-heart" tone="info" number={data.stats.pendingTributes} label="Tributes Awaiting Review" />
             </div>
           </div>
@@ -59,7 +56,7 @@ export default function DashboardPage() {
                 <i className="fa-solid fa-cross me-2 text-gold" />
                 Recent Deceased Members
               </h5>
-              <Link to="/deceased" className="btn btn-sm btn-outline-secondary">
+              <Link to="/admin/deceased" className="btn btn-sm btn-outline-secondary">
                 View All
               </Link>
             </div>
@@ -88,7 +85,7 @@ export default function DashboardPage() {
                             <ServiceBadge status={r.included_in_service} />
                           </td>
                           <td>
-                            <Link to={`/members/${r.member_id}`} className="btn btn-sm btn-outline-primary">
+                            <Link to={`/admin/members/${r.member_id}`} className="btn btn-sm btn-outline-primary">
                               View
                             </Link>
                           </td>

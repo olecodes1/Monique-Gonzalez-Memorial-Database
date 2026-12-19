@@ -62,7 +62,7 @@ export default function DeceasedPage() {
           Deceased Members
         </h2>
         {!isViewer && (
-          <Link to="/members/new" className="btn btn-mg-primary btn-sm">
+          <Link to="/admin/memorial/new" className="btn btn-mg-primary btn-sm">
             <i className="fa-solid fa-plus me-1" />
             Add Deceased Member
           </Link>
@@ -150,7 +150,7 @@ export default function DeceasedPage() {
               <div className="row g-4 mb-4">
                 {data.deceased.map((d) => (
                   <div key={d.member_id} className="col-sm-6 col-md-4 col-xl-3">
-                    <MemorialCard item={d} />
+                    <MemorialCard item={d} to={`/admin/members/${d.member_id}`} />
                   </div>
                 ))}
               </div>

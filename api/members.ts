@@ -16,7 +16,6 @@ import {
 
 const GENDERS = ['M', 'F', 'Other'] as const;
 const COMPONENTS = ['MB', 'AS', 'Y', 'YA'] as const;
-const STATUSES = ['Active', 'Inactive', 'Deceased', 'Unknown'] as const;
 const YES_NO = ['Yes', 'No'] as const;
 
 interface MemberRow {
@@ -103,7 +102,8 @@ export default api(async (req, res) => {
     const componentRaw = body.component;
     const component = enumOrNull(componentRaw, COMPONENTS);
     if (componentRaw && !component) errors.push('Component has an invalid value.');
-    const currentStatus = enumOrNull(body.current_status, STATUSES) ?? 'Active';
+    // This system records deceased members only.
+    const currentStatus = 'Deceased';
     const robbed = enumOrNull(body.robbed, YES_NO) ?? 'No';
     const joinedYpdRaw = body.joined_ypd;
     const joinedYpd = enumOrNull(joinedYpdRaw, YES_NO);
@@ -175,7 +175,6 @@ export default api(async (req, res) => {
   if (req.method === 'GET') {
     const search = cleanString(req.query.search, 100);
     let confId = cleanInt(req.query.conference_id);
-    const status = cleanString(req.query.status, 20);
     const component = cleanString(req.query.component, 10);
     if (user.role === 'conference_admin') confId = user.conference_id;
 
@@ -190,10 +189,6 @@ export default api(async (req, res) => {
     if (confId) {
       where.push('m.conference_id = ?');
       params.push(confId);
-    }
-    if (status) {
-      where.push('m.current_status = ?');
-      params.push(status);
     }
     if (component) {
       where.push('m.component = ?');
@@ -235,7 +230,8 @@ export default api(async (req, res) => {
   const componentRaw = body.component;
   const component = enumOrNull(componentRaw, COMPONENTS);
   if (componentRaw && !component) errors.push('Component has an invalid value.');
-  const currentStatus = enumOrNull(body.current_status, STATUSES) ?? 'Active';
+  // This system records deceased members only.
+  const currentStatus = 'Deceased';
   const robbed = enumOrNull(body.robbed, YES_NO) ?? 'No';
   const joinedYpdRaw = body.joined_ypd;
   const joinedYpd = enumOrNull(joinedYpdRaw, YES_NO);

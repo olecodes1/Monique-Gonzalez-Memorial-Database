@@ -16,8 +16,13 @@ export interface DeceasedCardItem {
   conference_name: string | null;
 }
 
+interface MemorialCardProps {
+  item: DeceasedCardItem;
+  to?: string;
+  showService?: boolean;
+}
 
-export default function MemorialCard({ item }: { item: DeceasedCardItem }) {
+export default function MemorialCard({ item, to, showService = true }: MemorialCardProps) {
   return (
     <div className="card mg-memorial-card h-100">
       <div className="mg-memorial-photo-wrap">
@@ -32,7 +37,7 @@ export default function MemorialCard({ item }: { item: DeceasedCardItem }) {
             <i className="fa-solid fa-user fa-3x" />
           </div>
         )}
-        <ServiceBadge status={item.included_in_service} className="mg-memorial-badge" />
+        {showService && <ServiceBadge status={item.included_in_service} className="mg-memorial-badge" />}
       </div>
       <div className="card-body">
         <h6 className="fw-bold mb-1">
@@ -56,7 +61,10 @@ export default function MemorialCard({ item }: { item: DeceasedCardItem }) {
         )}
       </div>
       <div className="card-footer bg-transparent border-top-0 pt-0">
-        <Link to={`/members/${item.member_id}`} className="btn btn-outline-primary btn-sm w-100">
+        <Link
+          to={to ?? `/memorials/${item.member_id}`}
+          className="btn btn-outline-primary btn-sm w-100"
+        >
           <i className="fa-solid fa-eye me-1" />
           View Profile
         </Link>

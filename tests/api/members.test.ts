@@ -94,7 +94,7 @@ describe('GET /api/members', () => {
 });
 
 describe('POST /api/members', () => {
-  it('creates a member for conference_admin in their own conference', async () => {
+  it('creates a deceased member for conference_admin in their own conference', async () => {
     vi.mocked(requireAuth).mockResolvedValue(baseUser);
     vi.mocked(execute).mockResolvedValue({ insertId: 10 } as never);
 
@@ -117,7 +117,7 @@ describe('POST /api/members', () => {
     const body = res.body as unknown as {
       data?: { member_id: number; current_status: string; has_deceased: boolean };
     };
-    expect(body.data).toMatchObject({ member_id: 10, current_status: 'Active', has_deceased: false });
+    expect(body.data).toMatchObject({ member_id: 10, current_status: 'Deceased', has_deceased: false });
     const params = vi.mocked(execute).mock.calls[0][1] as unknown[];
     expect(params[1]).toBe(7);
     expect(audit).toHaveBeenCalledWith('ADD_MEMBER', expect.anything(), baseUser, {

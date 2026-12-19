@@ -88,7 +88,7 @@ export default function AddMediaPage() {
         },
       });
       toast.notify('success', 'Media uploaded successfully.');
-      navigate(`/members/${id}`);
+      navigate(`/admin/members/${id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Upload failed. Please try again.');
     } finally {
@@ -108,7 +108,7 @@ export default function AddMediaPage() {
           <i className="fa-solid fa-camera me-2" />
           Add Media
         </h2>
-        <Link to={`/members/${id}`} className="btn btn-sm btn-outline-secondary">
+        <Link to={`/admin/members/${id}`} className="btn btn-sm btn-outline-secondary">
           <i className="fa-solid fa-arrow-left me-1" />
           Back to Profile
         </Link>
@@ -190,7 +190,7 @@ export default function AddMediaPage() {
             </div>
 
             <div className="d-flex gap-2 justify-content-end">
-              <Link to={`/members/${id}`} className="btn btn-outline-secondary">
+              <Link to={`/admin/members/${id}`} className="btn btn-outline-secondary">
                 Cancel
               </Link>
               <button type="submit" className="btn btn-mg-primary" disabled={submitting}>

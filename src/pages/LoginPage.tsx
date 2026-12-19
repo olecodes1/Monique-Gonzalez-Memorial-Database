@@ -6,7 +6,7 @@ export default function LoginPage() {
   const { user, loading, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from || '/';
+  const from = (location.state as { from?: string } | null)?.from || '/admin';
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -112,6 +112,13 @@ export default function LoginPage() {
               {submitting ? 'Signing in…' : 'Sign In'}
             </button>
           </form>
+
+          <div className="text-center mt-4">
+            <a href="/" className="small text-muted">
+              <i className="fa-solid fa-arrow-left me-1" />
+              Back to the memorial site
+            </a>
+          </div>
         </div>
       </div>
     </div>

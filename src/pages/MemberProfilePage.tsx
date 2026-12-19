@@ -145,7 +145,7 @@ export default function MemberProfilePage() {
       <nav aria-label="breadcrumb" className="mb-3">
         <ol className="breadcrumb small mb-0">
           <li className="breadcrumb-item">
-            <Link to="/deceased">Deceased</Link>
+            <Link to="/admin/deceased">Deceased</Link>
           </li>
           <li className="breadcrumb-item active">
             {member.name} {member.surname_name}
@@ -155,19 +155,23 @@ export default function MemberProfilePage() {
 
       {!isViewer && (
         <div className="d-flex gap-2 mb-4 flex-wrap">
-          <Link to={`/members/${id}/deceased`} className="btn btn-sm btn-outline-secondary">
+          <Link to={`/admin/members/${id}/edit`} className="btn btn-sm btn-outline-secondary">
+            <i className="fa-solid fa-user-pen me-1" />
+            Edit Member Info
+          </Link>
+          <Link to={`/admin/members/${id}/deceased`} className="btn btn-sm btn-outline-secondary">
             <i className="fa-solid fa-pen me-1" />
             Edit Deceased Details
           </Link>
-          <Link to={`/members/${id}/media/new`} className="btn btn-sm btn-outline-secondary">
+          <Link to={`/admin/members/${id}/media/new`} className="btn btn-sm btn-outline-secondary">
             <i className="fa-solid fa-camera me-1" />
             Add Media
           </Link>
-          <Link to={`/members/${id}/documents/new`} className="btn btn-sm btn-outline-secondary">
+          <Link to={`/admin/members/${id}/documents/new`} className="btn btn-sm btn-outline-secondary">
             <i className="fa-solid fa-file-pdf me-1" />
             Add Document
           </Link>
-          <Link to={`/members/${id}/tributes/new`} className="btn btn-sm btn-outline-secondary">
+          <Link to={`/admin/members/${id}/tributes/new`} className="btn btn-sm btn-outline-secondary">
             <i className="fa-solid fa-heart me-1" />
             Add Tribute
           </Link>
@@ -291,10 +295,6 @@ export default function MemberProfilePage() {
                         <th className="text-muted">Officiating</th>
                         <td>{deceased?.officiating_minister || '—'}</td>
                       </tr>
-                      <tr>
-                        <th className="text-muted">Member No.</th>
-                        <td>{member.member_no || '—'}</td>
-                      </tr>
                     </tbody>
                   </table>
                 </div>
@@ -364,7 +364,7 @@ export default function MemberProfilePage() {
               Gallery
             </h5>
             {!isViewer && (
-              <Link to={`/members/${id}/media/new`} className="btn btn-sm btn-outline-secondary">
+              <Link to={`/admin/members/${id}/media/new`} className="btn btn-sm btn-outline-secondary">
                 <i className="fa-solid fa-plus me-1" />
                 Add
               </Link>
@@ -423,7 +423,7 @@ export default function MemberProfilePage() {
               Documents
             </h5>
             {!isViewer && (
-              <Link to={`/members/${id}/documents/new`} className="btn btn-sm btn-outline-secondary">
+              <Link to={`/admin/members/${id}/documents/new`} className="btn btn-sm btn-outline-secondary">
                 <i className="fa-solid fa-plus me-1" />
                 Upload
               </Link>
@@ -470,7 +470,7 @@ export default function MemberProfilePage() {
             Tributes
             {tributes.length > 0 && <span className="badge bg-secondary ms-2">{tributes.length}</span>}
           </h5>
-          <Link to={`/members/${id}/tributes/new`} className="btn btn-sm btn-outline-secondary">
+          <Link to={`/admin/members/${id}/tributes/new`} className="btn btn-sm btn-outline-secondary">
             <i className="fa-solid fa-plus me-1" />
             Add Tribute
           </Link>

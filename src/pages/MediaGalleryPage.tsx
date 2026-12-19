@@ -151,7 +151,7 @@ export default function MediaGalleryPage() {
                       <div className="card-body p-2">
                         <div className="fw-semibold small">{item.title}</div>
                         <div className="text-muted" style={{ fontSize: '0.75rem' }}>
-                          <Link to={`/members/${item.member_id}`}>
+                          <Link to={`/admin/members/${item.member_id}`}>
                             {item.surname_name}, {item.name}
                           </Link>
                         </div>

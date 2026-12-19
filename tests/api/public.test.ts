@@ -54,9 +54,9 @@ describe('GET /api/public', () => {
     expect(body.data?.slide?.member_id).toBe(11);
   });
 
-  it('rejects non-GET requests', async () => {
+  it('rejects unsupported methods', async () => {
     const res = mockRes();
-    await publicHandler(mockReq({ method: 'POST', url: '/api/public' }), res);
+    await publicHandler(mockReq({ method: 'DELETE', url: '/api/public' }), res);
     expect(res.statusCode).toBe(405);
   });
 });

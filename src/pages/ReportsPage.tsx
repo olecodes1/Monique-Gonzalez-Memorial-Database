@@ -186,7 +186,7 @@ export default function ReportsPage() {
                             <ServiceBadge status={r.included_in_service} />
                           </td>
                           <td>
-                            <Link to={`/members/${r.member_id}`} className="btn btn-sm btn-outline-primary">
+                            <Link to={`/admin/members/${r.member_id}`} className="btn btn-sm btn-outline-primary">
                               View
                             </Link>
                           </td>

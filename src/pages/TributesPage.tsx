@@ -140,7 +140,7 @@ export default function TributesPage() {
                           />
                           <div>
                             <Link
-                              to={`/members/${t.member_id}`}
+                              to={`/admin/members/${t.member_id}`}
                               className="fw-semibold text-decoration-none small"
                             >
                               {t.member_name} {t.member_surname}

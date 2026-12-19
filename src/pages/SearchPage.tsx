@@ -49,7 +49,7 @@ export default function SearchPage() {
               type="text"
               className="form-control"
               autoFocus
-              placeholder="Search members, tributes, documents…"
+              placeholder="Search deceased members, tributes, documents…"
               value={input}
               onChange={(e) => setInput(e.target.value)}
             />
@@ -80,7 +80,7 @@ export default function SearchPage() {
               <div className="card-header">
                 <h5 className="mb-0">
                   <i className="fa-solid fa-users me-2" />
-                  Members
+                  Deceased Members
                   <span className="badge bg-secondary ms-2" style={{ fontSize: '0.65em' }}>
                     {data.members.length}
                   </span>
@@ -104,15 +104,9 @@ export default function SearchPage() {
                             <StatusBadge status={m.current_status} />
                           </td>
                           <td className="text-end">
-                            {m.current_status === 'Deceased' ? (
-                              <Link to={`/members/${m.member_id}`} className="btn btn-sm btn-outline-primary">
-                                Profile
-                              </Link>
-                            ) : (
-                              <Link to={`/members/${m.member_id}/edit`} className="btn btn-sm btn-outline-secondary">
-                                Edit
-                              </Link>
-                            )}
+                            <Link to={`/admin/members/${m.member_id}`} className="btn btn-sm btn-outline-primary">
+                              Profile
+                            </Link>
                           </td>
                         </tr>
                       ))}
@@ -139,7 +133,7 @@ export default function SearchPage() {
                   <div key={t.tribute_id} className="mb-3 pb-3 border-bottom">
                     <div className="small fw-semibold mb-1">
                       Re:{' '}
-                      <Link to={`/members/${t.member_id}`}>
+                      <Link to={`/admin/members/${t.member_id}`}>
                         {t.member_name} {t.member_surname}
                       </Link>{' '}
                       — by {t.submitted_by_name}
@@ -169,7 +163,7 @@ export default function SearchPage() {
                     <strong>{d.title}</strong>
                     <span className="badge bg-secondary ms-2">{docTypeLabel(d.document_type)}</span>
                     <div className="small text-muted">
-                      <Link to={`/members/${d.member_id}`}>
+                      <Link to={`/admin/members/${d.member_id}`}>
                         {d.member_name} {d.member_surname}
                       </Link>
                     </div>

@@ -43,7 +43,7 @@ export default function ChangePasswordPage() {
       });
       toast.notify('success', 'Password changed successfully.');
       await refresh();
-      navigate('/', { replace: true });
+      navigate('/admin', { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not change password.');
     } finally {

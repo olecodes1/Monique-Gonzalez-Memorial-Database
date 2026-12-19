@@ -60,7 +60,7 @@ export default function AddTributePage() {
         },
       });
       toast.notify('success', res.message);
-      navigate(`/members/${id}`);
+      navigate(`/admin/members/${id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not submit tribute.');
     } finally {
@@ -78,7 +78,7 @@ export default function AddTributePage() {
     return (
       <div className="alert alert-warning">
         Deceased member not found. Only deceased members can receive tributes.{' '}
-        <Link to="/deceased">Back to Deceased Members</Link>
+        <Link to="/admin/deceased">Back to Deceased Members</Link>
       </div>
     );
   }
@@ -92,7 +92,7 @@ export default function AddTributePage() {
           <i className="fa-solid fa-heart me-2" />
           Add Tribute
         </h2>
-        <Link to={`/members/${id}`} className="btn btn-sm btn-outline-secondary">
+        <Link to={`/admin/members/${id}`} className="btn btn-sm btn-outline-secondary">
           <i className="fa-solid fa-arrow-left me-1" />
           Back to Profile
         </Link>
@@ -191,7 +191,7 @@ export default function AddTributePage() {
             )}
 
             <div className="d-flex gap-2 justify-content-end">
-              <Link to={`/members/${id}`} className="btn btn-outline-secondary">
+              <Link to={`/admin/members/${id}`} className="btn btn-outline-secondary">
                 Cancel
               </Link>
               <button type="submit" className="btn btn-mg-primary" disabled={submitting}>

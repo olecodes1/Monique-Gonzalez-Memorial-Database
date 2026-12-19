@@ -150,7 +150,7 @@ export default function PublicRotatorPage() {
               Showing {slide ? 1 : 0} of {slide ? (step + 1) : 0}
             </div>
             <div className="d-flex gap-2">
-              <Link to="/deceased" className="btn btn-outline-secondary btn-sm">
+              <Link to="/memorials" className="btn btn-outline-secondary btn-sm">
                 <i className="fa-solid fa-list me-1" />
                 All Deceased
               </Link>

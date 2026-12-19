@@ -15,13 +15,18 @@ export default api(async (req, res) => {
     return;
   }
 
-  const [totalMembers, totalDeceased, pendingApproval, pendingTributes] = await Promise.all([
-    queryOne<{ c: number }>('SELECT COUNT(*) AS c FROM mg_members WHERE deleted_at IS NULL'),
+  const [totalDeceased, pendingApproval, pendingTributes] = await Promise.all([
     queryOne<{ c: number }>(
-      "SELECT COUNT(*) AS c FROM mg_members WHERE current_status='Deceased' AND deleted_at IS NULL",
+      `SELECT COUNT(*) AS c
+       FROM mg_deceased_details d
+       JOIN mg_members m ON m.member_id = d.member_id
+       WHERE m.deleted_at IS NULL`,
     ),
     queryOne<{ c: number }>(
-      "SELECT COUNT(*) AS c FROM mg_deceased_details WHERE included_in_service='Pending'",
+      `SELECT COUNT(*) AS c
+       FROM mg_deceased_details d
+       JOIN mg_members m ON m.member_id = d.member_id
+       WHERE d.included_in_service='Pending' AND m.deleted_at IS NULL`,
     ),
     queryOne<{ c: number }>(
       'SELECT COUNT(*) AS c FROM mg_tributes WHERE is_approved=0 AND deleted_at IS NULL',
@@ -42,7 +47,6 @@ export default api(async (req, res) => {
 
   ok(res, {
     stats: {
-      totalMembers: Number(totalMembers?.c || 0),
       totalDeceased: Number(totalDeceased?.c || 0),
       pendingApproval: Number(pendingApproval?.c || 0),
       pendingTributes: Number(pendingTributes?.c || 0),

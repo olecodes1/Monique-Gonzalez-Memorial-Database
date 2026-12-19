@@ -15,7 +15,10 @@ export default api(async (req, res) => {
   }
   const like = `%${q}%`;
 
-  const memberWhere = ['m.deleted_at IS NULL'];
+  const memberWhere = [
+    'm.deleted_at IS NULL',
+    '(m.current_status = \'Deceased\' OR EXISTS (SELECT 1 FROM mg_deceased_details dd WHERE dd.member_id = m.member_id))',
+  ];
   const memberParams: unknown[] = [like, like, like, like, like];
   if (user.role === 'conference_admin') {
     memberWhere.push('m.conference_id = ?');

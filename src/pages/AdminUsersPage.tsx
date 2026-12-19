@@ -71,7 +71,7 @@ export default function AdminUsersPage() {
       <nav aria-label="breadcrumb" className="mb-3">
         <ol className="breadcrumb small mb-0">
           <li className="breadcrumb-item">
-            <Link to="/">Dashboard</Link>
+            <Link to="/admin">Dashboard</Link>
           </li>
           <li className="breadcrumb-item active">Admin Users</li>
         </ol>

@@ -138,21 +138,22 @@ describe('authenticated shell', () => {
       '/api/dashboard': () =>
         jsonResponse({
           data: {
-            stats: { totalMembers: 12, totalDeceased: 3, pendingApproval: 1, pendingTributes: 2 },
+            stats: { totalDeceased: 3, pendingApproval: 1, pendingTributes: 2 },
             recentDeceased: [],
           },
         }),
     });
-    renderApp('/');
+    renderApp('/admin');
 
-    expect(await screen.findByText('Total Members')).toBeInTheDocument();
-    expect(screen.getByText('12')).toBeInTheDocument();
+    expect(await screen.findByText('Deceased Members')).toBeInTheDocument();
+    expect(screen.getByText('3')).toBeInTheDocument();
     expect(screen.getByText('Recent Deceased Members')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Add Member/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Recycle Bin/ })).not.toBeInTheDocument();
+    expect(screen.queryByText('Total Members')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Add Deceased Member/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Members/ })).not.toBeInTheDocument();
   });
 
-  it('shows the member list table with rows', async () => {
+  it('shows the deceased list with rows and an add button for staff', async () => {
     mockApi({
       '/api/auth/me': () =>
         jsonResponse({
@@ -169,31 +170,34 @@ describe('authenticated shell', () => {
           },
         }),
       '/api/conferences': () => jsonResponse({ data: [] }),
-      '/api/members': () =>
+      '/api/deceased': () =>
         jsonResponse({
           data: {
-            members: [
+            deceased: [
               {
                 member_id: 5,
                 name: 'Grace',
                 surname_name: 'Nkosi',
                 preferred_name: null,
-                member_no: 'M-1',
                 church_name: 'Ebenezer',
                 conference_name: 'Gauteng Annual Conference',
                 component: 'YA',
-                current_status: 'Deceased',
+                date_of_passing: '2026-01-05',
+                memorial_year: 2026,
+                included_in_service: 'Yes',
+                tribute_summary: 'A faithful servant.',
                 profile_photo_path: null,
               },
             ],
-            meta: { total: 1, page: 1, per_page: 25, total_pages: 1, has_prev: false, has_next: false },
+            years: [2026],
+            meta: { total: 1, page: 1, per_page: 24, total_pages: 1, has_prev: false, has_next: false },
           },
         }),
     });
-    renderApp('/members');
+    renderApp('/admin/deceased');
 
     expect(await screen.findByText(/Nkosi, Grace/)).toBeInTheDocument();
-    expect(screen.getByText('1 member found')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Add Member/ })).toBeInTheDocument();
+    expect(screen.getByText('1 record found')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Add Deceased Member/ })).toBeInTheDocument();
   });
 });

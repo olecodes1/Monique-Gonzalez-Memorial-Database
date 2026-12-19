@@ -13,7 +13,7 @@ vi.mock('../../../api/_lib/db.js', () => ({
 describe('api/public/rotator', () => {
   it('returns 405 for unsupported methods', async () => {
     const res = mockRes();
-    await rotatorHandler(mockReq({ method: 'POST' }), res);
+    await rotatorHandler(mockReq({ method: 'DELETE' }), res);
     expect(res.statusCode).toBe(405);
   });
 

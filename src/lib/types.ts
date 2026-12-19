@@ -127,7 +127,6 @@ export interface DeletedItem {
 
 export interface DashboardData {
   stats: {
-    totalMembers: number;
     totalDeceased: number;
     pendingApproval: number;
     pendingTributes: number;

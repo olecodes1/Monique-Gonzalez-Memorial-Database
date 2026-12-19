@@ -9,22 +9,18 @@ export default function Layout() {
   const location = useLocation();
 
   const [navOpen, setNavOpen] = useState(false);
-  const [adminOpen, setAdminOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const adminRef = useRef<HTMLLIElement>(null);
   const userRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setNavOpen(false);
-    setAdminOpen(false);
     setUserOpen(false);
   }, [location.pathname, location.search]);
 
   useEffect(() => {
     function onClick(e: MouseEvent) {
       const target = e.target as Node;
-      if (adminRef.current && !adminRef.current.contains(target)) setAdminOpen(false);
       if (userRef.current && !userRef.current.contains(target)) setUserOpen(false);
     }
     document.addEventListener('mousedown', onClick);
@@ -35,7 +31,7 @@ export default function Layout() {
     e.preventDefault();
     const q = query.trim();
     if (!q) return;
-    navigate(`/search?q=${encodeURIComponent(q)}`);
+    navigate(`/admin/search?q=${encodeURIComponent(q)}`);
     setQuery('');
   }
 
@@ -50,7 +46,7 @@ export default function Layout() {
     <div className="app-shell">
       <nav className="navbar navbar-expand-lg mg-navbar">
         <div className="container-fluid px-4">
-          <Link className="navbar-brand d-flex align-items-center gap-2" to="/">
+          <Link className="navbar-brand d-flex align-items-center gap-2" to="/admin">
             <i className="fa-solid fa-dove" />
             <span className="fw-semibold">MG Memorial</span>
           </Link>
@@ -70,65 +66,35 @@ export default function Layout() {
               <>
                 <ul className="navbar-nav me-auto mb-2 mb-lg-0">
                   <li className="nav-item">
-                    <NavLink to="/" end className={linkClass}>
+                    <NavLink to="/admin" end className={linkClass}>
                       <i className="fa-solid fa-gauge-high fa-sm me-1" />
                       Dashboard
                     </NavLink>
                   </li>
                   <li className="nav-item">
-                    <NavLink to="/members" className={linkClass}>
-                      <i className="fa-solid fa-users fa-sm me-1" />
-                      Members
-                    </NavLink>
-                  </li>
-                  <li className="nav-item">
-                    <NavLink to="/deceased" className={linkClass}>
+                    <NavLink to="/admin/deceased" className={linkClass}>
                       <i className="fa-solid fa-cross fa-sm me-1" />
                       Deceased
                     </NavLink>
                   </li>
                   <li className="nav-item">
-                    <NavLink to="/gallery" className={linkClass}>
+                    <NavLink to="/admin/gallery" className={linkClass}>
                       <i className="fa-solid fa-images fa-sm me-1" />
                       Gallery
                     </NavLink>
                   </li>
                   <li className="nav-item">
-                    <NavLink to="/tributes" className={linkClass}>
+                    <NavLink to="/admin/tributes" className={linkClass}>
                       <i className="fa-solid fa-heart fa-sm me-1" />
                       Tributes
                     </NavLink>
                   </li>
                   <li className="nav-item">
-                    <NavLink to="/reports" className={linkClass}>
+                    <NavLink to="/admin/reports" className={linkClass}>
                       <i className="fa-solid fa-file-lines fa-sm me-1" />
                       Reports
                     </NavLink>
                   </li>
-                  {user.role === 'superadmin' && (
-                    <li className="nav-item mg-dropdown" ref={adminRef}>
-                      <button
-                        type="button"
-                        className="nav-link btn btn-link"
-                        onClick={() => setAdminOpen((v) => !v)}
-                      >
-                        <i className="fa-solid fa-tools fa-sm me-1" />
-                        Admin
-                      </button>
-                      {adminOpen && (
-                        <div className="mg-dropdown-menu dark">
-                          <Link className="mg-dropdown-item" to="/recycle-bin">
-                            <i className="fa-solid fa-trash-restore fa-sm me-1" />
-                            Recycle Bin
-                          </Link>
-                          <Link className="mg-dropdown-item" to="/search">
-                            <i className="fa-solid fa-magnifying-glass fa-sm me-1" />
-                            Search
-                          </Link>
-                        </div>
-                      )}
-                    </li>
-                  )}
                 </ul>
 
                 <div className="d-flex align-items-center gap-3">
@@ -137,7 +103,7 @@ export default function Layout() {
                       <input
                         type="text"
                         className="form-control mg-search-input"
-                        placeholder="Search members…"
+                        placeholder="Search deceased…"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                       />
@@ -152,6 +118,7 @@ export default function Layout() {
                       type="button"
                       className="btn btn-sm mg-user-btn"
                       onClick={() => setUserOpen((v) => !v)}
+                      aria-label="Account menu"
                     >
                       <i className="fa-solid fa-circle-user me-1" />
                       {user.full_name || user.username}
@@ -163,10 +130,31 @@ export default function Layout() {
                           {roleLabel(user.role)}
                         </span>
                         <hr className="my-1" style={{ borderColor: 'rgba(255,255,255,0.15)' }} />
+                        {user.role === 'superadmin' && (
+                          <>
+                            <Link className="mg-dropdown-item" to="/admin/users">
+                              <i className="fa-solid fa-users-gear fa-sm me-1" />
+                              Manage Admins
+                            </Link>
+                            <Link className="mg-dropdown-item" to="/admin/recycle-bin">
+                              <i className="fa-solid fa-trash-restore fa-sm me-1" />
+                              Recycle Bin
+                            </Link>
+                            <Link className="mg-dropdown-item" to="/admin/search">
+                              <i className="fa-solid fa-magnifying-glass fa-sm me-1" />
+                              Search
+                            </Link>
+                            <hr className="my-1" style={{ borderColor: 'rgba(255,255,255,0.15)' }} />
+                          </>
+                        )}
                         <Link className="mg-dropdown-item" to="/change-password">
                           <i className="fa-solid fa-key fa-sm me-1" />
                           Change Password
                         </Link>
+                        <a className="mg-dropdown-item" href="/" target="_blank" rel="noreferrer">
+                          <i className="fa-solid fa-globe fa-sm me-1" />
+                          Public Site
+                        </a>
                         <button type="button" className="mg-dropdown-item" onClick={onLogout}>
                           <i className="fa-solid fa-right-from-bracket fa-sm me-1" />
                           Logout
@@ -191,7 +179,7 @@ export default function Layout() {
             <i className="fa-solid fa-dove me-1" />
             Monique Gonzalez Memorial System — 19th Episcopal District YPD
           </span>
-          <span className="small">v1.0 © {new Date().getFullYear()}</span>
+          <span className="small">Admin</span>
         </div>
       </footer>
     </div>

@@ -18,8 +18,6 @@ CREATE TABLE IF NOT EXISTS `mg_conferences` (
   `conference_name`     VARCHAR(255)   NOT NULL,
   `conference_president` VARCHAR(255)  NULL DEFAULT NULL,
   `conference_director` VARCHAR(255)   NULL DEFAULT NULL,
-  `region`              VARCHAR(100)   NULL DEFAULT NULL,
-  `country`             VARCHAR(100)   NULL DEFAULT NULL,
   `created_at`          TIMESTAMP      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`conference_id`),
   UNIQUE KEY `uq_conference_name` (`conference_name`)
@@ -46,7 +44,7 @@ CREATE TABLE IF NOT EXISTS `mg_members` (
   `full_member_of_church` ENUM('Yes','No') NULL DEFAULT NULL,
   `robbed`                ENUM('Yes','No') NOT NULL DEFAULT 'No',
   `year_robbed`           INT            NULL DEFAULT NULL,
-  `current_status`        ENUM('Active','Inactive','Deceased','Unknown') NOT NULL DEFAULT 'Active',
+  `current_status`        ENUM('Active','Inactive','Deceased','Unknown') NOT NULL DEFAULT 'Deceased',
   `profile_photo_path`    VARCHAR(255)   NULL DEFAULT NULL,
   `notes`                 TEXT           NULL DEFAULT NULL,
   `created_at`            TIMESTAMP      NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -226,16 +224,16 @@ VALUES (
 -- Hash above is a real bcrypt hash of Admin@2026 (verifies with bcryptjs too).
 
 -- 19th Episcopal District Conferences (South Africa)
-INSERT INTO `mg_conferences` (`conference_name`, `region`, `country`) VALUES
-  ('Cape Annual Conference',          'Western Cape',     'South Africa'),
-  ('Eastern Cape Annual Conference',  'Eastern Cape',     'South Africa'),
-  ('Free State Annual Conference',    'Free State',       'South Africa'),
-  ('Gauteng Annual Conference',       'Gauteng',          'South Africa'),
-  ('KwaZulu-Natal Annual Conference', 'KwaZulu-Natal',    'South Africa'),
-  ('Limpopo Annual Conference',       'Limpopo',          'South Africa'),
-  ('Mpumalanga Annual Conference',    'Mpumalanga',       'South Africa'),
-  ('North West Annual Conference',    'North West',       'South Africa'),
-  ('Northern Cape Annual Conference', 'Northern Cape',    'South Africa'),
-  ('Lesotho Annual Conference',       'Lesotho',          'Lesotho'),
-  ('Namibia Annual Conference',       'Namibia',          'Namibia'),
-  ('eSwatini Annual Conference',      'eSwatini',         'eSwatini');
+INSERT INTO `mg_conferences` (`conference_name`) VALUES
+  ('Cape Annual Conference'),
+  ('Eastern Cape Annual Conference'),
+  ('Free State Annual Conference'),
+  ('Gauteng Annual Conference'),
+  ('KwaZulu-Natal Annual Conference'),
+  ('Limpopo Annual Conference'),
+  ('Mpumalanga Annual Conference'),
+  ('North West Annual Conference'),
+  ('Northern Cape Annual Conference'),
+  ('Lesotho Annual Conference'),
+  ('Namibia Annual Conference'),
+  ('eSwatini Annual Conference');

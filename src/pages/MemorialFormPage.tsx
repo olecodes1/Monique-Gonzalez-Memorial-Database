@@ -84,6 +84,7 @@ export default function MemorialFormPage() {
           joined_ypd: form.joined_ypd,
           full_member_of_church: form.full_member_of_church,
           dob: form.dob || null,
+          current_status: 'Deceased',
         };
 
         const member = await apiFetch<{ member_id: number; current_status: string; has_deceased: boolean }>(`/members`, {
@@ -122,7 +123,7 @@ export default function MemorialFormPage() {
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       queryClient.invalidateQueries({ queryKey: ['members'] });
       queryClient.invalidateQueries({ queryKey: ['deceased'] });
-      navigate(`/members/${memberId}`);
+      navigate(`/admin/members/${memberId}`);
     },
     onError: (err) => {
       toast.notify('error', err instanceof Error ? err.message : 'Memorial entry failed.');
@@ -132,7 +133,7 @@ export default function MemorialFormPage() {
   function onConfirm() {
     confirm({
       title: 'Create memorial entry',
-      message: 'This will create a new member record and mark them as deceased in one step.',
+      message: 'This will create a new deceased member record.',
       confirmLabel: 'Create',
       danger: true,
     }).then(() => submit.mutate());
@@ -143,7 +144,7 @@ export default function MemorialFormPage() {
       <nav aria-label="breadcrumb" className="mb-3">
         <ol className="breadcrumb small mb-0">
           <li className="breadcrumb-item">
-            <Link to="/deceased">Deceased</Link>
+            <Link to="/admin/deceased">Deceased</Link>
           </li>
           <li className="breadcrumb-item active">New Memorial Entry</li>
         </ol>
