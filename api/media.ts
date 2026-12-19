@@ -20,8 +20,9 @@ const MEDIA_TYPES = ['image', 'video'] as const;
 export default api(async (req, res) => {
   if (!requireMethod(req, res, ['GET', 'POST', 'DELETE'])) return;
 
-  const idMatch = /^\/api\/media\/(\d+)(\/|$|\?)/.exec((req as any).path || (req as any).url);
-  const id = idMatch ? positiveId(idMatch[1]) : null;
+  const idMatch = /^\/api\/media\/(\d+)(\/|$|\?)/.exec((req as any).path || (req as any).url || '');
+  const idRaw = idMatch ? idMatch[1] : cleanString(req.query.id, 20);
+  const id = idRaw ? positiveId(idRaw) : null;
 
   const user = await requireAuth(req, { allowMustChange: true });
 

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import reportHandler from '../../api/reports/memorial';
+import reportHandler from '../../api/deceased';
 import recycleHandler from '../../api/recycle-bin';
 import { audit } from '../../api/_lib/audit';
 import { requireAuth, type SessionUser } from '../../api/_lib/auth';
@@ -42,7 +42,7 @@ describe('GET /api/reports/memorial', () => {
     vi.mocked(query).mockResolvedValue([] as never);
 
     const res = mockRes();
-    await reportHandler(mockReq({ method: 'GET', query: { year: '2025', conference_id: '3' } }), res);
+    await reportHandler(mockReq({ method: 'GET', query: { view: 'report', year: '2025', conference_id: '3' } }), res);
 
     expect(res.statusCode).toBe(200);
     const apiBody = res.body as unknown as { data?: { filters?: { year: number; conference_id: number; status: string } } };
@@ -62,7 +62,7 @@ describe('GET /api/reports/memorial', () => {
       .mockResolvedValueOnce([{ memorial_year: 2026 }] as never);
 
     const res = mockRes();
-    await reportHandler(mockReq({ method: 'GET', query: { year: '2026', export: '1' } }), res);
+    await reportHandler(mockReq({ method: 'GET', query: { view: 'report', year: '2026', export: '1' } }), res);
 
     expect(res.statusCode).toBe(200);
     const recordsBody = res.body as unknown as { data?: { records: unknown[]; years: number[] } };

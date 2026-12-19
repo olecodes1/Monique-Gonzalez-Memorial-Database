@@ -32,8 +32,9 @@ interface MemberRow {
 export default api(async (req, res) => {
   if (!requireMethod(req, res, ['GET', 'POST', 'PATCH', 'DELETE'])) return;
 
-  const idMatch = /^\/api\/members\/(\d+)(\/|$|\?)/.exec((req as any).path || (req as any).url);
-  const id = idMatch ? positiveId(idMatch[1]) : null;
+  const idMatch = /^\/api\/members\/(\d+)(\/|$|\?)/.exec((req as any).path || (req as any).url || '');
+  const idRaw = idMatch ? idMatch[1] : cleanString(req.query.id, 20);
+  const id = idRaw ? positiveId(idRaw) : null;
 
   const user = await requireAuth(req, {
     roles: ['superadmin', 'conference_admin', 'viewer'],

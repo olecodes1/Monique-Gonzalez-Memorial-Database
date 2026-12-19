@@ -7,8 +7,16 @@
     { "source": "/api/auth/login", "destination": "/api/auth?action=login" },
     { "source": "/api/auth/logout", "destination": "/api/auth?action=logout" },
     { "source": "/api/auth/me", "destination": "/api/auth?action=me" },
+    { "source": "/api/password", "destination": "/api/auth?action=password" },
+    { "source": "/api/conferences", "destination": "/api/dashboard?view=conferences" },
     { "source": "/api/public/rotator", "destination": "/api/public" },
     { "source": "/api/users", "destination": "/api/upload" },
+    { "source": "/api/reports/memorial", "destination": "/api/deceased?view=report" },
+    { "source": "/api/members/:id/deceased", "destination": "/api/deceased?id=:id" },
+    { "source": "/api/members/:id", "destination": "/api/members?id=:id" },
+    { "source": "/api/documents/:id", "destination": "/api/documents?id=:id" },
+    { "source": "/api/media/:id", "destination": "/api/media?id=:id" },
+    { "source": "/api/tributes/:id", "destination": "/api/tributes?id=:id" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "headers": [

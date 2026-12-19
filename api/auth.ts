@@ -16,6 +16,7 @@ import { cleanString } from './_lib/validation.js';
 
 const MAX_ATTEMPTS = 5;
 const LOCKOUT_SECONDS = 900;
+const BCRYPT_COST = Number(process.env.BCRYPT_COST || 12);
 
 interface UserRow {
   user_id: number;
@@ -37,6 +38,7 @@ export default api(async (req, res) => {
   const isLogin = action === 'login' || /^\/api\/auth\/login($|\/|\?)/.test(rawUrl);
   const isLogout = action === 'logout' || /^\/api\/auth\/logout($|\/|\?)/.test(rawUrl);
   const isMe = action === 'me' || /^\/api\/auth\/me($|\/|\?)/.test(rawUrl);
+  const isPassword = action === 'password' || /^\/api\/password($|\/|\?)/.test(rawUrl);
 
   if (req.method === 'POST' && isLogin) {
     if (!requireMethod(req, res, ['POST'])) return;
@@ -103,6 +105,41 @@ export default api(async (req, res) => {
     if (user) await audit('LOGOUT', req, user);
 
     clearSessionCookie(res);
+    ok(res, { ok: true });
+    return;
+  }
+
+  if (req.method === 'POST' && isPassword) {
+    const user = await requireAuth(req, { allowMustChange: true });
+    const body = readBody(req);
+
+    const currentPassword = typeof body.current_password === 'string' ? body.current_password : '';
+    const newPassword = typeof body.new_password === 'string' ? body.new_password : '';
+    const confirmPassword = typeof body.confirm_password === 'string' ? body.confirm_password : '';
+
+    if (!user.must_change_password) {
+      const row = await queryOne<{ password_hash: string }>(
+        'SELECT password_hash FROM mg_users WHERE user_id = ?',
+        [user.user_id],
+      );
+      const valid = row ? await bcrypt.compare(currentPassword, normalizeHash(row.password_hash)) : false;
+      if (!valid) throw new HttpError(400, 'Current password is incorrect.');
+    }
+
+    if (newPassword.length < 8) {
+      throw new HttpError(400, 'New password must be at least 8 characters.');
+    }
+    if (newPassword !== confirmPassword) {
+      throw new HttpError(400, 'Passwords do not match.');
+    }
+
+    const hash = await bcrypt.hash(newPassword, BCRYPT_COST);
+    await execute(
+      'UPDATE mg_users SET password_hash = ?, must_change_password = 0 WHERE user_id = ?',
+      [hash, user.user_id],
+    );
+    await audit('CHANGE_PASSWORD', req, user);
+
     ok(res, { ok: true });
     return;
   }

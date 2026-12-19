@@ -7,6 +7,14 @@ export default api(async (req, res) => {
   if (!requireMethod(req, res, ['GET'])) return;
   await requireAuth(req);
 
+  if (req.query.view === 'conferences') {
+    const rows = await query<{ conference_id: number; conference_name: string }>(
+      'SELECT conference_id, conference_name FROM mg_conferences ORDER BY conference_name',
+    );
+    ok(res, rows);
+    return;
+  }
+
   const [totalMembers, totalDeceased, pendingApproval, pendingTributes] = await Promise.all([
     queryOne<{ c: number }>('SELECT COUNT(*) AS c FROM mg_members WHERE deleted_at IS NULL'),
     queryOne<{ c: number }>(
