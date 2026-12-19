@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import tributesHandler from '../../api/tributes/index';
-import tributeHandler from '../../api/tributes/[id]';
+import tributesHandler from '../../api/tributes';
+import tributeHandler from '../../api/tributes';
 import { audit } from '../../api/_lib/audit';
 import { requireAuth, type SessionUser } from '../../api/_lib/auth';
 import { execute, query, queryOne } from '../../api/_lib/db';

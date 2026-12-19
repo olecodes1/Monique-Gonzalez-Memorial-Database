@@ -1,25 +1,35 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import membersHandler from '../../api/members/index';
-import memberHandler from '../../api/members/[id]';
+import membersHandler from '../../api/members';
+import memberHandler from '../../api/members';
 import { audit } from '../../api/_lib/audit';
 import { requireAuth, type SessionUser } from '../../api/_lib/auth';
 import { execute, query, queryOne } from '../../api/_lib/db';
 import { softDelete } from '../../api/_lib/softDelete';
 import { mockReq, mockRes } from '../helpers/http';
 
-vi.mock('../../api/_lib/db.js', () => ({
-  dbConfigured: () => true,
-  execute: vi.fn().mockResolvedValue({ insertId: 1 }),
-  query: vi.fn().mockResolvedValue([]),
-  queryOne: vi.fn(),
-}));
-vi.mock('../../api/_lib/audit.js', () => ({ audit: vi.fn() }));
-vi.mock('../../api/_lib/softDelete.js', () => ({ softDelete: vi.fn(), restoreDeleted: vi.fn() }));
-vi.mock('../../api/_lib/auth.js', () => ({
-  requireAuth: vi.fn(),
-  normalizeHash: (h: string) => h,
-}));
+vi.mock('../../api/_lib/db.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    dbConfigured: () => true,
+    execute: vi.fn().mockResolvedValue({ insertId: 1 }),
+    query: vi.fn().mockResolvedValue([]),
+    queryOne: vi.fn(),
+  };
+});
+vi.mock('../../api/_lib/audit.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, audit: vi.fn() };
+});
+vi.mock('../../api/_lib/softDelete.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, softDelete: vi.fn(), restoreDeleted: vi.fn() };
+});
+vi.mock('../../api/_lib/auth.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, requireAuth: vi.fn(), normalizeHash: (h: string) => h };
+});
 
 const confAdmin: SessionUser = {
   user_id: 2,
