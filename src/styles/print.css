@@ -1,0 +1,55 @@
+/* Printable memorial booklet — ported from actions/export_memorial.php */
+body.booklet-page {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: #f5f3ef;
+  color: #1a2a4a;
+  margin: 0;
+  padding: 2rem;
+}
+.booklet-page *, .booklet-page *::before, .booklet-page *::after { box-sizing: border-box; }
+
+.export-nav {
+  background: #1a2a4a; color: #c9a84c; padding: 0.75rem 2rem;
+  display: flex; justify-content: space-between; align-items: center;
+  position: sticky; top: 0; z-index: 100; margin: -2rem -2rem 2rem; gap: 1rem; flex-wrap: wrap;
+}
+.export-nav a { color: #c9a84c; text-decoration: none; }
+.btn-print { background: #c9a84c; color: #1a2a4a; border: none; padding: 0.5rem 1.5rem; font-weight: 600; cursor: pointer; border-radius: 4px; }
+
+.cover-page { text-align: center; padding: 4rem 2rem 3rem; border-bottom: 3px solid #c9a84c; margin-bottom: 3rem; page-break-after: always; }
+.cover-page .dove { font-size: 3rem; color: #c9a84c; margin-bottom: 1rem; }
+.cover-page h1 { font-family: Georgia, serif; font-size: 2.2rem; color: #1a2a4a; margin: 0 0 0.5rem; }
+.cover-page h2 { font-family: Georgia, serif; font-size: 1.4rem; font-weight: 400; color: #6b7280; }
+.cover-page .year-badge { font-size: 1.1rem; color: #c9a84c; font-weight: 600; margin-top: 1rem; }
+.cover-page .subtitle { font-size: 0.9rem; color: #6b7280; margin-top: 0.5rem; }
+.cover-page .count-line { font-size: 1rem; color: #1a2a4a; margin-top: 2rem; }
+
+.conf-header { background: #1a2a4a; color: #c9a84c; padding: 0.75rem 1.5rem; font-family: Georgia, serif; font-size: 1.15rem; margin-bottom: 1.5rem; page-break-before: auto; }
+
+.member-entry {
+  display: grid; grid-template-columns: 100px 1fr; gap: 1.5rem; margin-bottom: 2.5rem;
+  page-break-inside: avoid; background: #fff; border-radius: 6px; padding: 1.25rem;
+  border-left: 4px solid #c9a84c; box-shadow: 0 1px 4px rgba(0,0,0,.07);
+}
+.member-photo { width: 100px; height: 120px; object-fit: cover; border-radius: 4px; border: 2px solid #c9a84c; }
+.photo-placeholder { width: 100px; height: 120px; background: #1a2a4a; color: #c9a84c; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700; border-radius: 4px; border: 2px solid #c9a84c; }
+.member-name { font-family: Georgia, serif; font-size: 1.3rem; color: #1a2a4a; margin: 0 0 0.25rem; }
+.member-meta { font-size: 0.82rem; color: #6b7280; margin-bottom: 0.75rem; line-height: 1.6; }
+.member-meta strong { color: #1a2a4a; }
+.member-tribute { font-style: italic; color: #374151; line-height: 1.65; font-size: 0.9rem; border-top: 1px solid #e5e7eb; padding-top: 0.75rem; margin-top: 0.5rem; }
+.footer-line { text-align: center; color: #6b7280; font-size: 0.8rem; margin-top: 4rem; padding-top: 1rem; border-top: 1px solid #c9a84c; }
+
+@media print {
+  body.booklet-page { background: #fff; padding: 0; font-size: 10pt; color: #000; }
+  .export-nav { display: none !important; }
+  .cover-page { padding: 3cm 2cm 2cm; }
+  .cover-page h1 { font-size: 22pt; }
+  .cover-page h2 { font-size: 14pt; }
+  .conf-header { background: #000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .member-entry { box-shadow: none; break-inside: avoid; }
+  .member-photo, .photo-placeholder { border-color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .booklet-page a { text-decoration: none; color: inherit; }
+  .footer-line { margin-top: 2cm; }
+  @page { margin: 2cm 1.8cm; size: A4; }
+  @page :first { margin-top: 1cm; }
+}

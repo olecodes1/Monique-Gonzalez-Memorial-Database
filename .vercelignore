@@ -1,0 +1,14 @@
+actions/
+forms/
+includes/
+views/
+assets/
+logs/
+config.php
+index.php
+login.php
+PROJECT_PLAN.md
+.idea/
+.freebuff/
+node_modules/
+dist/
