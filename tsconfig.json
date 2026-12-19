@@ -11,8 +11,7 @@
     "esModuleInterop": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "composite": true,
-    "types": ["vite/client", "node"]
+    "composite": true
   },
   "include": ["src", "tests", "api"]
 }
