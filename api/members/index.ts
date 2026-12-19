@@ -142,3 +142,7 @@ export default api(async (req, res) => {
   await audit('ADD_MEMBER', req, user, { member_id: memberId, name: `${name} ${surnameName}` });
   ok(res, { member_id: memberId, current_status: currentStatus, has_deceased: false }, 201);
 });
+
+export const config = {
+  runtime: 'experimental-edge',
+} as const;

@@ -7,3 +7,7 @@ export default api(async (req, res) => {
   const user = await requireAuth(req, { allowMustChange: true });
   ok(res, { user });
 });
+
+export const config = {
+  runtime: 'experimental-edge',
+} as const;

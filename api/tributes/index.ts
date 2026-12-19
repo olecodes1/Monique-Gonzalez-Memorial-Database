@@ -119,3 +119,7 @@ export default api(async (req, res) => {
     201,
   );
 });
+
+export const config = {
+  runtime: 'experimental-edge',
+} as const;

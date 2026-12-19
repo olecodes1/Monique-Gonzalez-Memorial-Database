@@ -39,3 +39,7 @@ export default api(async (req, res) => {
   await audit('DELETE_TRIBUTE', req, user, { tribute_id: id });
   ok(res, { message: 'Tribute removed.' });
 });
+
+export const config = {
+  runtime: 'experimental-edge',
+} as const;

@@ -11,5 +11,13 @@
       "source": "/api/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "no-store" }]
     }
-  ]
+  ],
+  "functions": {
+    "api/health.ts": { "maxDuration": 10 },
+    "api/search.ts": { "maxDuration": 10 },
+    "api/public/rotator.ts": { "maxDuration": 10 }
+  },
+  "deploy": {
+    "allowedAnonymousFunctions": 30
+  }
 }

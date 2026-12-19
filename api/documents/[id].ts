@@ -35,3 +35,7 @@ export default api(async (req, res) => {
   await audit('DELETE_DOCUMENT', req, user, { document_id: id });
   ok(res, { message: 'Document removed.' });
 });
+
+export const config = {
+  runtime: 'experimental-edge',
+} as const;

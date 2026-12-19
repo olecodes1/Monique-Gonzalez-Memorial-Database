@@ -78,3 +78,7 @@ export default api(async (req, res) => {
   await audit('LOGIN', req, sessionUser, { username });
   ok(res, { user: sessionUser });
 });
+
+export const config = {
+  runtime: 'experimental-edge',
+} as const;

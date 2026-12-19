@@ -69,3 +69,7 @@ export default api(async (req, res) => {
     filters: { year, conference_id: confId, component, status },
   });
 });
+
+export const config = {
+  runtime: 'experimental-edge',
+} as const;

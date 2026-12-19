@@ -41,3 +41,7 @@ export default api(async (req, res) => {
 
   ok(res, { ok: true });
 });
+
+export const config = {
+  runtime: 'experimental-edge',
+} as const;

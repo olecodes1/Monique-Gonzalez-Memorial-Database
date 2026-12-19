@@ -35,3 +35,7 @@ export default api(async (req, res) => {
   await audit('DELETE_MEDIA', req, user, { media_id: id });
   ok(res, { message: 'Media item removed.' });
 });
+
+export const config = {
+  runtime: 'experimental-edge',
+} as const;

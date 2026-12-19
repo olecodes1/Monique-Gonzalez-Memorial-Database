@@ -62,3 +62,7 @@ export default api(async (req, res) => {
 
   ok(res, { q, members, tributes, documents });
 });
+
+export const config = {
+  runtime: 'experimental-edge',
+} as const;

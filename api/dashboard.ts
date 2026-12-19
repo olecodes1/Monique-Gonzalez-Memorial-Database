@@ -42,3 +42,7 @@ export default api(async (req, res) => {
     recentDeceased,
   });
 });
+
+export const config = {
+  runtime: 'experimental-edge',
+} as const;

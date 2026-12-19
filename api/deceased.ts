@@ -73,3 +73,7 @@ export default api(async (req, res) => {
 
   ok(res, { deceased, years: yearRows.map((r) => Number(r.memorial_year)), meta });
 });
+
+export const config = {
+  runtime: 'experimental-edge',
+} as const;

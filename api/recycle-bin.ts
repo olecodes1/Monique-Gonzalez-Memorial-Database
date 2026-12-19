@@ -43,3 +43,7 @@ export default api(async (req, res) => {
   await audit('RESTORE_ITEM', req, user, { deleted_id: deletedId });
   ok(res, { message: 'Item restored successfully.' });
 });
+
+export const config = {
+  runtime: 'experimental-edge',
+} as const;

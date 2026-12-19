@@ -158,3 +158,7 @@ export default api(async (req, res) => {
     has_deceased: Boolean(deceased),
   });
 });
+
+export const config = {
+  runtime: 'experimental-edge',
+} as const;

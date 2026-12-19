@@ -105,3 +105,7 @@ export default api(async (req, res) => {
     included_in_service: includedInService,
   });
 });
+
+export const config = {
+  runtime: 'experimental-edge',
+} as const;

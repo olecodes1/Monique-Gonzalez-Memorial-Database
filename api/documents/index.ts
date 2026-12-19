@@ -93,3 +93,7 @@ export default api(async (req, res) => {
   await audit('ADD_DOCUMENT', req, user, { member_id: memberId, type: docType });
   ok(res, { document_id: result.insertId }, 201);
 });
+
+export const config = {
+  runtime: 'experimental-edge',
+} as const;
