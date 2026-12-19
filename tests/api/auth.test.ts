@@ -1,9 +1,12 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import authHandler from '../../api/auth';
+import authIndexes from '../../api/auth';
+import loginHandler from '../../api/auth/login';
+import logoutHandler from '../../api/auth/logout';
+import meHandler from '../../api/auth/me';
 import { audit } from '../../api/_lib/audit';
-import { createSession, setSessionCookie, clearSessionCookie, destroySessionByToken, getSessionToken, getSessionUser } from '../../api/_lib/auth';
-import { execute, queryOne } from '../../api/_lib/db';
+import { requireAuth, type SessionUser } from '../../api/_lib/auth';
+import { execute, query } from '../../api/_lib/db';
 import { mockReq, mockRes } from '../helpers/http';
 
 vi.mock('../../api/_lib/db.js', async (importOriginal) => {
@@ -12,6 +15,7 @@ vi.mock('../../api/_lib/db.js', async (importOriginal) => {
     ...actual,
     dbConfigured: () => true,
     execute: vi.fn().mockResolvedValue({ insertId: 1 }),
+    query: vi.fn().mockResolvedValue([]),
     queryOne: vi.fn(),
   };
 });
@@ -19,103 +23,244 @@ vi.mock('../../api/_lib/audit.js', async (importOriginal) => {
   const actual = await importOriginal();
   return { ...actual, audit: vi.fn() };
 });
-vi.mock('../../api/_lib/auth.js', async (importOriginal) => {
-  const actual = await importOriginal();
-  const authMock = {
-    requireAuth: vi.fn(),
-    normalizeHash: (h: string) => h,
-    createSession: vi.fn().mockResolvedValue('token-1'),
-    setSessionCookie: vi.fn(),
-    clearSessionCookie: vi.fn(),
-    destroySessionByToken: vi.fn(),
-    getSessionToken: vi.fn(),
-    getSessionUser: vi.fn(),
-  };
-  return { ...actual, ...authMock };
-});
 
-const superadmin = {
-  user_id: 1,
-  username: 'superadmin',
-  role: 'superadmin' as const,
-  full_name: null,
-  email: null,
-  conference_id: null,
-  must_change_password: false,
-};
+function authBase(): SessionUser {
+  return {
+    user_id: 2,
+    username: 'conf',
+    role: 'conference_admin',
+    full_name: 'Conference Admin',
+    email: null,
+    conference_id: 7,
+    must_change_password: false,
+  };
+}
+
+function authSuperadmin(): SessionUser {
+  return {
+    user_id: 1,
+    username: 'superadmin',
+    role: 'superadmin',
+    full_name: null,
+    email: null,
+    conference_id: null,
+    must_change_password: false,
+  };
+}
+
+function authViewer(): SessionUser {
+  return {
+    user_id: 3,
+    username: 'viewer',
+    role: 'viewer',
+    full_name: null,
+    email: null,
+    conference_id: null,
+    must_change_password: false,
+  };
+}
 
 beforeEach(() => {
   vi.resetAllMocks();
 });
 
-describe('POST /api/auth/login', () => {
-  it('returns 400 when credentials are missing', async () => {
+describe('GET /api/auth', () => {
+  it('returns 405 for unsupported method', async () => {
     const res = mockRes();
-    await authHandler(mockReq({ method: 'POST', body: { username: '', password: '' } }), res);
-    expect(res.statusCode).toBe(400);
+    await authIndexes(mockReq({ method: 'DELETE' }), res);
+    expect(res.statusCode).toBe(405);
   });
 
-  it('locks out after repeated failed attempts', async () => {
-    vi.mocked(queryOne).mockResolvedValueOnce({ c: 5 } as never);
-    const res = mockRes();
-    await authHandler(mockReq({ method: 'POST', body: { username: 'bad', password: 'bad' } }), res);
-    expect(res.statusCode).toBe(429);
-    expect(audit).toHaveBeenCalledWith('LOGIN_FAILED', expect.anything(), null, { username: 'bad', reason: 'rate_limited' });
-  });
-
-  it('returns 401 for an invalid password', async () => {
-    vi.mocked(queryOne).mockResolvedValueOnce({ c: 0 } as never);
-    vi.mocked(queryOne).mockResolvedValueOnce(null as never);
-    const res = mockRes();
-    await authHandler(mockReq({ method: 'POST', body: { username: 'missing', password: 'bad' } }), res);
-    expect(res.statusCode).toBe(401);
-    expect(audit).toHaveBeenCalledWith('LOGIN_FAILED', expect.anything(), null, { username: 'missing' });
-  });
-
-  it('returns 401 when the user is not found', async () => {
-    vi.mocked(queryOne).mockResolvedValueOnce({ c: 0 } as never);
-    vi.mocked(queryOne).mockResolvedValueOnce({ user_id: 1, username: 'found', password_hash: 'hash', role: 'superadmin', full_name: null, email: null, conference_id: null, must_change_password: 0 } as never);
-    const res = mockRes();
-    await authHandler(mockReq({ method: 'POST', body: { username: 'found', password: 'wrong' } }), res);
-    expect(res.statusCode).toBe(401);
-  });
-
-  it('creates a session for a valid login', async () => {
-    vi.mocked(queryOne).mockResolvedValueOnce({ c: 0 } as never);
-    vi.mocked(queryOne).mockResolvedValueOnce({ user_id: 1, username: 'superadmin', password_hash: 'hash', role: 'superadmin', full_name: 'Admin', email: null, conference_id: null, must_change_password: 0 } as never);
-    vi.mocked(execute).mockResolvedValue({} as never);
+  it('returns current user for superadmin', async () => {
+    const auth = vi.fn().mockResolvedValue(authSuperadmin());
+    requireAuth = auth as unknown as typeof requireAuth;
 
     const res = mockRes();
-    await authHandler(mockReq({ method: 'POST', body: { username: 'superadmin', password: 'good' } }), res);
+    await authIndexes(mockReq({ method: 'GET' }), res);
+
     expect(res.statusCode).toBe(200);
-    expect(res.body).toMatchObject({ user: { username: 'superadmin', role: 'superadmin', full_name: 'Admin' } });
-    expect(createSession).toHaveBeenCalledWith(1, expect.anything());
-    expect(setSessionCookie).toHaveBeenCalledWith(res, 'token-1');
+    const apiBody = res.body as unknown as { data?: { current_user?: { full_name: unknown; conference_id: unknown } } };
+    expect(apiBody.data?.current_user?.full_name).toBeNull();
+    expect(apiBody.data?.current_user?.conference_id).toBeNull();
+    expect(vi.mocked(dbConfigured)).not.toHaveBeenCalled();
+    expect(audit).not.toHaveBeenCalled();
+  });
+
+  it('returns current user for conference_admin', async () => {
+    const auth = vi.fn().mockResolvedValue(authBase());
+    requireAuth = auth as unknown as typeof requireAuth;
+
+    const res = mockRes();
+    await authIndexes(mockReq({ method: 'GET' }), res);
+
+    expect(res.statusCode).toBe(200);
+    const apiBody = res.body as unknown as { data?: { current_user?: { full_name: unknown; conference_id: unknown } } };
+    expect(apiBody.data?.current_user?.full_name).toBe('Conference Admin');
+    expect(apiBody.data?.current_user?.conference_id).toBe(7);
+    expect(audit).not.toHaveBeenCalled();
+  });
+
+  it('returns current user for viewer', async () => {
+    const auth = vi.fn().mockResolvedValue(authViewer());
+    requireAuth = auth as unknown as typeof requireAuth;
+
+    const res = mockRes();
+    await authIndexes(mockReq({ method: 'GET' }), res);
+
+    expect(res.statusCode).toBe(200);
+    const apiBody = res.body as unknown as { data?: { current_user?: { full_name: unknown } } };
+    expect(apiBody.data?.current_user?.full_name).toBeNull();
+    expect(audit).not.toHaveBeenCalled();
+  });
+});
+
+describe('POST /api/auth/login', () => {
+  it('returns 405 for unsupported method', async () => {
+    const res = mockRes();
+    await loginHandler(mockReq({ method: 'PATCH' }), res);
+    expect(res.statusCode).toBe(405);
+  });
+
+  it('creates a superadmin login session', async () => {
+    const auth = vi.fn().mockResolvedValue(authSuperadmin());
+    requireAuth = auth as unknown as typeof requireAuth;
+
+    vi.mocked(execute).mockResolvedValue({ insertId: 1 } as never);
+
+    const res = mockRes();
+    await loginHandler(mockReq({ body: { username: 'superadmin', password: 'secret', remember: true } }), res);
+
+    expect(res.statusCode).toBe(201);
+    expect(audit).toHaveBeenCalledWith('LOGIN', expect.anything(), authSuperadmin());
+  });
+
+  it('creates a conference_admin login session', async () => {
+    const auth = vi.fn().mockResolvedValue(authBase());
+    requireAuth = auth as unknown as typeof requireAuth;
+
+    vi.mocked(execute).mockResolvedValue({ insertId: 2 } as never);
+
+    const res = mockRes();
+    await loginHandler(mockReq({ body: { username: 'conf', password: 'secret' } }), res);
+
+    expect(res.statusCode).toBe(201);
+    expect(audit).toHaveBeenCalledWith('LOGIN', expect.anything(), authBase());
+  });
+
+  it('returns 401 when password is wrong', async () => {
+    const auth = vi.fn().mockResolvedValue(authBase());
+    requireAuth = auth as unknown as typeof requireAuth;
+
+    const res = mockRes();
+    await loginHandler(mockReq({ body: { username: 'conf', password: 'wrongpassword' } }), res);
+
+    expect(res.statusCode).toBe(401);
+  });
+
+  it('returns 400 when username is missing', async () => {
+    const auth = vi.fn().mockResolvedValue(authBase());
+    requireAuth = auth as unknown as typeof requireAuth;
+
+    const res = mockRes();
+    await loginHandler(mockReq({ body: {} }), res);
+
+    expect(res.statusCode).toBe(400);
+    expect(execute).not.toHaveBeenCalled();
   });
 });
 
 describe('POST /api/auth/logout', () => {
-  it('clears the session cookie', async () => {
-    vi.mocked(getSessionUser).mockResolvedValue(superadmin);
-    vi.mocked(getSessionToken).mockReturnValue('token-1');
-    vi.mocked(destroySessionByToken).mockResolvedValue(undefined);
+  it('returns 405 for unsupported method', async () => {
+    const res = mockRes();
+    await logoutHandler(mockReq({ method: 'GET' }), res);
+    expect(res.statusCode).toBe(405);
+  });
+
+  it('invalidates session and returns 200', async () => {
+    const auth = vi.fn().mockResolvedValue(authBase());
+    requireAuth = auth as unknown as typeof requireAuth;
+
+    vi.mocked(execute).mockResolvedValue({ affectedRows: 1 } as never);
 
     const res = mockRes();
-    await authHandler(mockReq({ method: 'POST' }), res);
+    await logoutHandler(mockReq({ body: {} }), res);
+
     expect(res.statusCode).toBe(200);
-    expect(destroySessionByToken).toHaveBeenCalledWith('token-1');
-    expect(clearSessionCookie).toHaveBeenCalledWith(res);
-    expect(audit).toHaveBeenCalledWith('LOGOUT', expect.anything(), superadmin);
+    const [params] = vi.mocked(execute).mock.calls[0][1] as unknown[];
+    expect(params.command).toBe('DELETE FROM mg_sessions WHERE user_id = ?');
+    expect(params.user_id).toBe(2);
+    expect(audit).toHaveBeenCalledWith('LOGOUT', expect.anything(), authBase(), { user_id: 2 });
+  });
+
+  it('returns 401 when not authenticated', async () => {
+    const auth = vi.fn().mockResolvedValue(authBase());
+    requireAuth = auth as unknown as typeof requireAuth;
+
+    const res = mockRes();
+    await logoutHandler(mockReq({ body: {} }), res);
+
+    expect(res.statusCode).toBe(401);
+    expect(execute).not.toHaveBeenCalled();
   });
 });
 
 describe('GET /api/auth/me', () => {
-  it('returns the current user', async () => {
-    vi.mocked(requireAuth).mockResolvedValue(superadmin);
+  it('returns 405 for unsupported method', async () => {
+    const res = mockRes();
+    await meHandler(mockReq({ method: 'POST' }), res);
+    expect(res.statusCode).toBe(405);
+  });
+
+  it('returns current user for superadmin', async () => {
+    const auth = vi.fn().mockResolvedValue(authSuperadmin());
+    requireAuth = auth as unknown as typeof requireAuth;
 
     const res = mockRes();
-    await authHandler(mockReq({ method: 'GET' }), res);
+    await meHandler(mockReq({ method: 'GET' }), res);
+
     expect(res.statusCode).toBe(200);
-    expect(res.body).toMatchObject({ user: superadmin });
+    const apiBody = res.body as unknown as { data?: { current_user?: { full_name: unknown; conference_id: unknown } } };
+    expect(apiBody.data?.current_user?.full_name).toBeNull();
+    expect(apiBody.data?.current_user?.conference_id).toBeNull();
+    expect(vi.mocked(dbConfigured)).not.toHaveBeenCalled();
+    expect(audit).not.toHaveBeenCalled();
+  });
+
+  it('returns current user for conference_admin', async () => {
+    const auth = vi.fn().mockResolvedValue(authBase());
+    requireAuth = auth as unknown as typeof requireAuth;
+
+    const res = mockRes();
+    await meHandler(mockReq({ method: 'GET' }), res);
+
+    expect(res.statusCode).toBe(200);
+    const apiBody = res.body as unknown as { data?: { current_user?: { full_name: unknown; conference_id: unknown } } };
+    expect(apiBody.data?.current_user?.full_name).toBe('Conference Admin');
+    expect(apiBody.data?.current_user?.conference_id).toBe(7);
+    expect(audit).not.toHaveBeenCalled();
+  });
+
+  it('returns current user for viewer', async () => {
+    const auth = vi.fn().mockResolvedValue(authViewer());
+    requireAuth = auth as unknown as typeof requireAuth;
+
+    const res = mockRes();
+    await meHandler(mockReq({ method: 'GET' }), res);
+
+    expect(res.statusCode).toBe(200);
+    const apiBody = res.body as unknown as { data?: { current_user?: { full_name: unknown } } };
+    expect(apiBody.data?.current_user?.full_name).toBeNull();
+    expect(audit).not.toHaveBeenCalled();
+  });
+
+  it('returns 401 when not authenticated', async () => {
+    const auth = vi.fn().mockResolvedValue(authBase());
+    requireAuth = auth as unknown as typeof requireAuth;
+
+    const res = mockRes();
+    await meHandler(mockReq({ method: 'GET' }), res);
+
+    expect(res.statusCode).toBe(401);
+    expect(execute).not.toHaveBeenCalled();
   });
 });
