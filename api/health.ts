@@ -1,5 +1,5 @@
 import { queryOne } from './_lib/db.js';
-import { api, ok, json, requireMethod, fail } from './_lib/http.js';
+import { api, ok, json, requireMethod } from './_lib/http.js';
 
 /** GET /api/health — database connectivity check. */
 export default api(async (req, res) => {
@@ -8,8 +8,8 @@ export default api(async (req, res) => {
     const row = await queryOne<{ ok: number }>('SELECT 1 AS ok');
     const tables = await queryOne<{ c: number }>(
       `SELECT COUNT(*) AS c FROM information_schema.tables
-       WHERE table_schema = DATABASE() AND table_name IN
-       ('mg_sessions','mg_audit_log','mg_login_attempts')`,
+       WHERE table_schema = 'mg' AND table_name IN
+       ('sessions','audit_log','login_attempts')`,
     );
     ok(res, {
       status: 'ok',
@@ -21,3 +21,7 @@ export default api(async (req, res) => {
     json(res, 503, { error: 'Database unavailable.', data: { status: 'error', database: false } });
   }
 });
+
+export const config = {
+  runtime: 'nodejs',
+} as const;

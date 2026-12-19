@@ -32,7 +32,13 @@ interface UserRow {
  * POST /api/auth/logout
  * GET /api/auth/me */
 export default api(async (req, res) => {
-  if (req.method === 'POST' && /^\/api\/auth\/login($|\/(?=\?|$)|\?)/.test((req as any).path || (req as any).url)) {
+  const rawUrl = String((req as any).path || (req as any).url || '');
+  const action = cleanString(req.query.action, 20).toLowerCase();
+  const isLogin = action === 'login' || /^\/api\/auth\/login($|\/|\?)/.test(rawUrl);
+  const isLogout = action === 'logout' || /^\/api\/auth\/logout($|\/|\?)/.test(rawUrl);
+  const isMe = action === 'me' || /^\/api\/auth\/me($|\/|\?)/.test(rawUrl);
+
+  if (req.method === 'POST' && isLogin) {
     if (!requireMethod(req, res, ['POST'])) return;
     const body = readBody(req);
     const username = cleanString(body.username, 80);
@@ -88,7 +94,7 @@ export default api(async (req, res) => {
     return;
   }
 
-  if (req.method === 'POST' && /^\/api\/auth\/logout($|\/(?=\?|$)|\?)/.test((req as any).path || (req as any).url)) {
+  if (req.method === 'POST' && isLogout) {
     if (!requireMethod(req, res, ['POST'])) return;
 
     const user = await getSessionUser(req).catch(() => null);
@@ -101,14 +107,16 @@ export default api(async (req, res) => {
     return;
   }
 
-  if (req.method === 'GET' && /^\/api\/auth\/me($|\/(?=\?|$)|\?)/.test((req as any).path || (req as any).url)) {
+  if (req.method === 'GET' && isMe) {
     if (!requireMethod(req, res, ['GET'])) return;
     const user = await requireAuth(req, { allowMustChange: true });
     ok(res, { user });
     return;
   }
+
+  throw new HttpError(405, 'Method not allowed.');
 });
 
 export const config = {
-  runtime: 'experimental-edge',
+  runtime: 'nodejs',
 } as const;

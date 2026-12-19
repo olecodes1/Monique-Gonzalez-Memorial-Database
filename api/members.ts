@@ -41,6 +41,9 @@ export default api(async (req, res) => {
   });
 
   if (id) {
+    if (req.method !== 'GET' && req.method !== 'PATCH' && req.method !== 'DELETE') {
+      throw new HttpError(405, 'Method not allowed.');
+    }
     const existing = await queryOne<MemberRow>(
       'SELECT * FROM mg_members WHERE member_id = ? AND deleted_at IS NULL',
       [id],
@@ -290,5 +293,5 @@ export default api(async (req, res) => {
 });
 
 export const config = {
-  runtime: 'experimental-edge',
+  runtime: 'nodejs',
 } as const;

@@ -78,6 +78,38 @@ export default function App() {
           <Route path="/" element={<DashboardPage />} />
           <Route path="/members" element={<MembersPage />} />
           <Route
+            path="/members/new"
+            element={
+              <ProtectedRoute roles={STAFF}>
+                <MemberFormPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/members/:id/edit"
+            element={
+              <ProtectedRoute roles={STAFF}>
+                <MemberFormPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/members/:id/deceased"
+            element={
+              <ProtectedRoute roles={STAFF}>
+                <MarkDeceasedPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/memorial/new"
+            element={
+              <ProtectedRoute roles={STAFF}>
+                <MemorialFormPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/members/:id"
             element={<MemberProfilePage />}
           />

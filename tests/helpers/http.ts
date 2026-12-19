@@ -7,16 +7,20 @@ interface ReqOptions {
   headers?: Record<string, string>;
   ip?: string;
   socket?: { remoteAddress: string };
+  url?: string;
+  path?: string;
 }
 
 export function mockReq(options: ReqOptions = {}): VercelRequest {
-  const { method = 'GET', body, query = {}, headers = {}, ip = '127.0.0.1', socket = { remoteAddress: ip } } = options;
+  const { method = 'GET', body, query = {}, headers = {}, ip = '127.0.0.1', socket = { remoteAddress: ip }, url = '/api', path } = options;
   return {
     method,
     body,
     query,
     headers,
     socket,
+    url,
+    path,
   } as unknown as VercelRequest;
 }
 
@@ -49,7 +53,6 @@ export function mockRes(): MockRes & VercelResponse {
           res.body = chunk;
         }
       }
-      ;
       return res;
     },
   };

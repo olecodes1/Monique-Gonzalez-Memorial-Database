@@ -31,6 +31,7 @@ export default api(async (req, res) => {
   const user = await requireAuth(req, { allowMustChange: true });
 
   if (id) {
+    if (req.method !== 'DELETE') throw new HttpError(405, 'Method not allowed.');
     const doc = await queryOne<{
       document_id: number;
       member_id: number;
@@ -129,5 +130,5 @@ export default api(async (req, res) => {
 });
 
 export const config = {
-  runtime: 'experimental-edge',
+  runtime: 'nodejs',
 } as const;

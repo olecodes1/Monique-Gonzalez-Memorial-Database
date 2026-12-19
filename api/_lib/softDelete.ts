@@ -19,12 +19,12 @@ export async function softDelete(
   const pk = PK_MAP[table];
   if (!pk) throw new HttpError(400, 'Unsupported table.');
   const row = await queryOne<Record<string, unknown>>(
-    `SELECT * FROM \`${table}\` WHERE \`${pk}\` = ? AND deleted_at IS NULL`,
+    `SELECT * FROM ${table} WHERE ${pk} = ? AND deleted_at IS NULL`,
     [id],
   );
   if (!row) return false;
 
-  await execute(`UPDATE \`${table}\` SET deleted_at = NOW() WHERE \`${pk}\` = ?`, [id]);
+  await execute(`UPDATE ${table} SET deleted_at = NOW() WHERE ${pk} = ?`, [id]);
   await execute(
     `INSERT INTO mg_deleted_items (entity_table, entity_id, source_path, data_json, deleted_by)
      VALUES (?, ?, ?, ?, ?)`,
@@ -49,7 +49,7 @@ export async function restoreDeleted(deletedId: number): Promise<boolean> {
   if (!pk) return false;
 
   await execute(
-    `UPDATE \`${item.entity_table}\` SET deleted_at = NULL WHERE \`${pk}\` = ? AND deleted_at IS NOT NULL`,
+    `UPDATE ${item.entity_table} SET deleted_at = NULL WHERE ${pk} = ? AND deleted_at IS NOT NULL`,
     [item.entity_id],
   );
   await execute('UPDATE mg_deleted_items SET restored_at = NOW() WHERE deleted_id = ?', [deletedId]);

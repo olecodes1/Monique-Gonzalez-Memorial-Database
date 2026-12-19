@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import rotatorHandler from '../../../api/public/rotator.js';
+import rotatorHandler from '../../../api/public.js';
 import { mockReq, mockRes } from '../../../tests/helpers/http.js';
 
 vi.mock('../../../api/_lib/db.js', () => ({

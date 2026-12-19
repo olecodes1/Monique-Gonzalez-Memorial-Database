@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import bcrypt from 'bcryptjs';
-import handler from '../../api/auth/login';
+import handler from '../../api/auth';
 import { audit } from '../../api/_lib/audit';
 import { execute, queryOne } from '../../api/_lib/db';
 import { mockReq, mockRes } from '../helpers/http';
@@ -34,13 +34,16 @@ beforeEach(() => {
 describe('POST /api/auth/login', () => {
   it('rejects a non-POST method', async () => {
     const res = mockRes();
-    await handler(mockReq({ method: 'GET' }), res);
+    await handler(mockReq({ method: 'GET', url: '/api/auth/login' }), res);
     expect(res.statusCode).toBe(405);
   });
 
   it('requires username and password', async () => {
     const res = mockRes();
-    await handler(mockReq({ method: 'POST', body: { username: 'superadmin', password: '' } }), res);
+    await handler(
+      mockReq({ method: 'POST', url: '/api/auth/login', body: { username: 'superadmin', password: '' } }),
+      res,
+    );
     expect(res.statusCode).toBe(400);
     const body = res.body as unknown as { error?: string };
     expect(body.error).toBe('Please enter your username and password.');
@@ -49,26 +52,37 @@ describe('POST /api/auth/login', () => {
   it('locks out after 5 failed attempts from the same IP', async () => {
     vi.mocked(queryOne).mockResolvedValueOnce({ c: 5 } as never);
     const res = mockRes();
-    await handler(mockReq({ method: 'POST', body: { username: 'superadmin', password: 'x' } }), res);
+    await handler(
+      mockReq({ method: 'POST', url: '/api/auth/login', body: { username: 'superadmin', password: 'x' } }),
+      res,
+    );
     expect(res.statusCode).toBe(429);
     const body = res.body as unknown as { error?: string };
     expect(body.error).toContain('Too many failed attempts');
-    expect(audit).toHaveBeenCalledWith('LOGIN_FAILED', expect.anything(), null, expect.objectContaining({ reason: 'rate_limited' }));
+    expect(audit).toHaveBeenCalledWith(
+      'LOGIN_FAILED',
+      expect.anything(),
+      null,
+      expect.objectContaining({ reason: 'rate_limited' }),
+    );
   });
 
   it('rejects a wrong password and records the attempt', async () => {
     vi.mocked(queryOne)
       .mockResolvedValueOnce({ c: 0 } as never)
       .mockResolvedValueOnce(userRow as never);
-    vi.mocked(execute).mockResolvedValue({} as never);
+    vi.mocked(execute).mockResolvedValue({ insertId: 0 } as never);
 
     const res = mockRes();
-    await handler(mockReq({ method: 'POST', body: { username: 'superadmin', password: 'wrong' } }), res);
+    await handler(
+      mockReq({ method: 'POST', url: '/api/auth/login', body: { username: 'superadmin', password: 'wrong' } }),
+      res,
+    );
 
     expect(res.statusCode).toBe(401);
     const body = res.body as unknown as { error?: string };
     expect(body.error).toBe('Invalid username or password. Please try again.');
-    expect(vi.mocked(execute).mock.calls[0][0]).toContain('INSERT INTO mg_login_attempts');
+    expect(String(vi.mocked(execute).mock.calls[0][0])).toContain('INSERT INTO mg_login_attempts');
     expect(audit).toHaveBeenCalledWith('LOGIN_FAILED', expect.anything(), null, { username: 'superadmin' });
   });
 
@@ -76,14 +90,23 @@ describe('POST /api/auth/login', () => {
     vi.mocked(queryOne)
       .mockResolvedValueOnce({ c: 0 } as never)
       .mockResolvedValueOnce(userRow as never);
-    vi.mocked(execute).mockResolvedValue({} as never);
+    vi.mocked(execute).mockResolvedValue({ insertId: 0 } as never);
 
     const res = mockRes();
-    await handler(mockReq({ method: 'POST', body: { username: 'superadmin', password: 'Secret@123' } }), res);
+    await handler(
+      mockReq({
+        method: 'POST',
+        url: '/api/auth/login',
+        body: { username: 'superadmin', password: 'Secret@123' },
+      }),
+      res,
+    );
 
     expect(res.statusCode).toBe(200);
-    const apiBody = res.body as unknown as { data?: { user?: { user_id: number; username: string; role: string; must_change_password: boolean } } };
-    expect(apiBody.data && apiBody.data.user).toMatchObject({
+    const body = res.body as unknown as {
+      data?: { user?: { user_id: number; username: string; role: string; must_change_password: boolean } };
+    };
+    expect(body.data?.user).toMatchObject({
       user_id: 1,
       username: 'superadmin',
       role: 'superadmin',
@@ -93,8 +116,15 @@ describe('POST /api/auth/login', () => {
     expect(cookie).toContain('mg_sess=');
     expect(cookie).toContain('HttpOnly');
     expect(cookie).toContain('SameSite=Lax');
-    const sessionInsert = vi.mocked(execute).mock.calls.find(([sql]) => String(sql).includes('INSERT INTO mg_sessions'));
+    const sessionInsert = vi.mocked(execute).mock.calls.find(([sql]) =>
+      String(sql).includes('INSERT INTO mg_sessions'),
+    );
     expect(sessionInsert).toBeTruthy();
-    expect(audit).toHaveBeenCalledWith('LOGIN', expect.anything(), expect.objectContaining({ username: 'superadmin' }), { username: 'superadmin' });
+    expect(audit).toHaveBeenCalledWith(
+      'LOGIN',
+      expect.anything(),
+      expect.objectContaining({ username: 'superadmin' }),
+      { username: 'superadmin' },
+    );
   });
 });

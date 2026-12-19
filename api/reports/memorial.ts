@@ -71,5 +71,5 @@ export default api(async (req, res) => {
 });
 
 export const config = {
-  runtime: 'experimental-edge',
+  runtime: 'nodejs',
 } as const;

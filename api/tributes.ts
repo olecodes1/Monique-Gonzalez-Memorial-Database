@@ -16,11 +16,18 @@ export default api(async (req, res) => {
   const user = await requireAuth(req, { allowMustChange: true });
 
   if (id) {
+    if (req.method !== 'PATCH' && req.method !== 'DELETE') {
+      throw new HttpError(405, 'Method not allowed.');
+    }
     const tribute = await queryOne<{ tribute_id: number; member_id: number }>(
       'SELECT tribute_id, member_id FROM mg_tributes WHERE tribute_id = ? AND deleted_at IS NULL',
       [id],
     );
     if (!tribute) throw new HttpError(404, 'Tribute not found.');
+
+    if (req.method === 'PATCH' || req.method === 'DELETE') {
+      if (user.role !== 'superadmin') throw new HttpError(403, 'Access denied.');
+    }
 
     if (req.method === 'PATCH') {
       const body = readBody(req);
@@ -157,5 +164,5 @@ export default api(async (req, res) => {
 });
 
 export const config = {
-  runtime: 'experimental-edge',
+  runtime: 'nodejs',
 } as const;

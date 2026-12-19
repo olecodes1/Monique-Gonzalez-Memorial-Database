@@ -20,7 +20,7 @@ interface RotatorRow {
 export default api(async (req, res) => {
     if (!requireMethod(req, res, ['GET']))
         return;
-    const step = cleanInt(req.query.step) ?? 0;
+    const step = cleanInt(req.query.s ?? req.query.step) ?? 0;
     const rows = await query<RotatorRow>(`SELECT
        d.detail_id,
        m.member_id,
@@ -40,7 +40,7 @@ export default api(async (req, res) => {
      ORDER BY d.date_of_passing DESC NULLS LAST, d.memorial_year DESC NULLS LAST, m.surname_name
      LIMIT 150`);
     if (rows.length === 0) {
-        ok(res, { slides: [], total: 0, step: 0, index: -1 });
+        ok(res, { slides: [], total: 0, step: 0, index: -1, slide: null });
         return;
     }
     const total = rows.length;

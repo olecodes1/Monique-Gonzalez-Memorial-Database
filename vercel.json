@@ -4,6 +4,11 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
+    { "source": "/api/auth/login", "destination": "/api/auth?action=login" },
+    { "source": "/api/auth/logout", "destination": "/api/auth?action=logout" },
+    { "source": "/api/auth/me", "destination": "/api/auth?action=me" },
+    { "source": "/api/public/rotator", "destination": "/api/public" },
+    { "source": "/api/users", "destination": "/api/upload" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "headers": [
@@ -15,6 +20,6 @@
   "functions": {
     "api/health.ts": { "maxDuration": 10 },
     "api/search.ts": { "maxDuration": 10 },
-    "api/public/rotator.ts": { "maxDuration": 10 }
+    "api/public.ts": { "maxDuration": 10 }
   }
 }
