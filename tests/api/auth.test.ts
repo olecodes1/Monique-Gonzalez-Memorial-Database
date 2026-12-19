@@ -6,16 +6,22 @@ import { createSession, setSessionCookie, clearSessionCookie, destroySessionByTo
 import { execute, queryOne } from '../../api/_lib/db';
 import { mockReq, mockRes } from '../helpers/http';
 
-vi.mock('../../api/_lib/db.js', () => ({
-  dbConfigured: () => true,
-  execute: vi.fn().mockResolvedValue({ insertId: 1 }),
-  queryOne: vi.fn(),
-}));
-vi.mock('../../api/_lib/audit.js', () => ({ audit: vi.fn() }));
-vi.mock('../../api/_lib/auth.js', async (importOriginal) => {
+vi.mock('../../api/_lib/db.js', async (importOriginal) => {
   const actual = await importOriginal();
   return {
     ...actual,
+    dbConfigured: () => true,
+    execute: vi.fn().mockResolvedValue({ insertId: 1 }),
+    queryOne: vi.fn(),
+  };
+});
+vi.mock('../../api/_lib/audit.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, audit: vi.fn() };
+});
+vi.mock('../../api/_lib/auth.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  const authMock = {
     requireAuth: vi.fn(),
     normalizeHash: (h: string) => h,
     createSession: vi.fn().mockResolvedValue('token-1'),
@@ -25,6 +31,7 @@ vi.mock('../../api/_lib/auth.js', async (importOriginal) => {
     getSessionToken: vi.fn(),
     getSessionUser: vi.fn(),
   };
+  return { ...actual, ...authMock };
 });
 
 const superadmin = {

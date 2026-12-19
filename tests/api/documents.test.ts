@@ -7,20 +7,31 @@ import { execute, query, queryOne } from '../../api/_lib/db';
 import { softDelete } from '../../api/_lib/softDelete';
 import { mockReq, mockRes } from '../helpers/http';
 
-vi.mock('../../api/_lib/db.js', () => ({
-  dbConfigured: () => true,
-  execute: vi.fn().mockResolvedValue({ insertId: 1 }),
-  query: vi.fn().mockResolvedValue([]),
-  queryOne: vi.fn(),
-}));
-vi.mock('../../api/_lib/audit.js', () => ({ audit: vi.fn() }));
-vi.mock('../../api/_lib/softDelete.js', () => ({ softDelete: vi.fn(), restoreDeleted: vi.fn() }));
-vi.mock('../../api/_lib/auth.js', () => ({
-  requireAuth: vi.fn(),
-  normalizeHash: (h: string) => h,
-}));
+vi.mock('../../api/_lib/db.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    dbConfigured: () => true,
+    execute: vi.fn().mockResolvedValue({ insertId: 1 }),
+    query: vi.fn().mockResolvedValue([]),
+    queryOne: vi.fn(),
+  };
+});
+vi.mock('../../api/_lib/audit.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, audit: vi.fn() };
+});
+vi.mock('../../api/_lib/softDelete.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, softDelete: vi.fn(), restoreDeleted: vi.fn() };
+});
+vi.mock('../../api/_lib/auth.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  const authMock = { requireAuth: vi.fn(), normalizeHash: (h: string) => h };
+  return { ...actual, ...authMock };
+});
 
-const confAdmin: SessionUser = {
+const documentsConfAdmin: SessionUser = {
   user_id: 2,
   username: 'conf',
   role: 'conference_admin',
@@ -29,8 +40,26 @@ const confAdmin: SessionUser = {
   conference_id: 7,
   must_change_password: false,
 };
-const superadmin: SessionUser = { ...confAdmin, user_id: 1, username: 'superadmin', role: 'superadmin', conference_id: null };
-const viewer: SessionUser = { ...confAdmin, user_id: 3, username: 'viewer', role: 'viewer', conference_id: null };
+
+const documentsSuperadmin: SessionUser = {
+  user_id: 1,
+  username: 'superadmin',
+  role: 'superadmin',
+  full_name: 'Conference Admin',
+  email: null,
+  conference_id: null,
+  must_change_password: false,
+};
+
+const documentsViewer: SessionUser = {
+  user_id: 3,
+  username: 'viewer',
+  role: 'viewer',
+  full_name: null,
+  email: null,
+  conference_id: null,
+  must_change_password: false,
+};
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -38,7 +67,7 @@ beforeEach(() => {
 
 describe('GET /api/documents', () => {
   it('lists documents for superadmin', async () => {
-    vi.mocked(requireAuth).mockResolvedValue(superadmin);
+    vi.mocked(requireAuth).mockResolvedValue(documentsSuperadmin);
     vi.mocked(query).mockResolvedValue([{ document_id: 1, title: 'Programme' }] as never);
 
     const res = mockRes();
@@ -50,7 +79,7 @@ describe('GET /api/documents', () => {
   });
 
   it('scopes conference_admin to their conference', async () => {
-    vi.mocked(requireAuth).mockResolvedValue(confAdmin);
+    vi.mocked(requireAuth).mockResolvedValue(documentsConfAdmin);
     vi.mocked(query).mockResolvedValue([] as never);
 
     const res = mockRes();
@@ -64,7 +93,7 @@ describe('GET /api/documents', () => {
 
 describe('POST /api/documents', () => {
   it('blocks viewers', async () => {
-    vi.mocked(requireAuth).mockResolvedValue(viewer);
+    vi.mocked(requireAuth).mockResolvedValue(documentsViewer);
     const res = mockRes();
     await documentsHandler(
       mockReq({
@@ -78,7 +107,7 @@ describe('POST /api/documents', () => {
   });
 
   it('creates a document for conference_admin', async () => {
-    vi.mocked(requireAuth).mockResolvedValue(confAdmin);
+    vi.mocked(requireAuth).mockResolvedValue(documentsConfAdmin);
     vi.mocked(queryOne).mockResolvedValueOnce({ member_id: 5, conference_id: 7 } as never);
     vi.mocked(execute).mockResolvedValue({ insertId: 12 } as never);
 
@@ -94,13 +123,13 @@ describe('POST /api/documents', () => {
     expect(res.statusCode).toBe(201);
     const apiBody = res.body as unknown as { data?: { document_id: number } };
     expect(apiBody.data).toMatchObject({ document_id: 12 });
-    expect(audit).toHaveBeenCalledWith('ADD_DOCUMENT', expect.anything(), confAdmin, { member_id: 5, type: 'funeral_programme' });
+    expect(audit).toHaveBeenCalledWith('ADD_DOCUMENT', expect.anything(), documentsConfAdmin, { member_id: 5, type: 'funeral_programme' });
   });
 });
 
 describe('DELETE /api/documents/:id', () => {
   it('blocks conference_admin from another conference', async () => {
-    vi.mocked(requireAuth).mockResolvedValue(confAdmin);
+    vi.mocked(requireAuth).mockResolvedValue(documentsConfAdmin);
     vi.mocked(queryOne).mockResolvedValueOnce({ document_id: 1, member_id: 5, file_path: 'https://example.com/file.pdf', conference_id: 2 } as never);
 
     const res = mockRes();
@@ -110,7 +139,7 @@ describe('DELETE /api/documents/:id', () => {
   });
 
   it('soft-deletes a document for superadmin', async () => {
-    vi.mocked(requireAuth).mockResolvedValue(superadmin);
+    vi.mocked(requireAuth).mockResolvedValue(documentsSuperadmin);
     vi.mocked(queryOne).mockResolvedValueOnce({ document_id: 1, member_id: 5, file_path: 'https://example.com/file.pdf', conference_id: null } as never);
     vi.mocked(softDelete).mockResolvedValue(true);
 
@@ -118,6 +147,6 @@ describe('DELETE /api/documents/:id', () => {
     await documentsHandler(mockReq({ method: 'DELETE', query: { id: '1' } }), res);
     expect(res.statusCode).toBe(200);
     expect(softDelete).toHaveBeenCalledWith('mg_documents', 1, 'https://example.com/file.pdf', 1);
-    expect(audit).toHaveBeenCalledWith('DELETE_DOCUMENT', expect.anything(), superadmin, { document_id: 1 });
+    expect(audit).toHaveBeenCalledWith('DELETE_DOCUMENT', expect.anything(), documentsSuperadmin, { document_id: 1 });
   });
 });
